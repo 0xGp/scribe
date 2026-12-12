@@ -4,7 +4,7 @@
 
 ```bash
 scribe gen --src ./realms/tavernbank --package tavern --out tavern/client.go
-scribe gen --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/demo/defi/foo20 --out foo20/client.go
+scribe gen --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/gnoland/wugnot --out wugnot/client.go
 ```
 
 ```go

@@ -7,7 +7,8 @@
 - [x] Clear-signing decoder for call, send, addpkg, run, sessions
 - [x] Descriptors + starter-descriptor generator; curated foo20 descriptor
 - [x] CLI with exit code 3 on danger
-- [ ] Checked against the live testnet (`scribe abi --rpc`, deploy demo realm)
+- [x] Checked against the live testnet: `scribe abi --rpc`, `scribe gen --rpc`, `scribe multicall` (Onyx)
+- [ ] Deploy the demo realm (tavernbank) to the testnet
 - [x] `adapters/gnoclient` compiles (gno v1.8.1)
 - [ ] `adapters/gnoclient` used for one real transaction
 - [x] Session kit core, Go + TS, byte-identical (keys, grant, guard, sign bytes)

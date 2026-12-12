@@ -30,4 +30,4 @@ scribe multicall --rpc $SCRIBE_RPC_URL --pkg gno.land/r/me/tavernbank 'TabOf("g1
 
 - Values come back in `vm/qeval` form, e.g. `(450 int64)`.
 - Node operators can cap batch size; a refused batch is an error for the whole call.
-- Status: tested against a fake node; live testnet NOT VERIFIED.
+- Status: tested against a fake node, and VERIFIED live on Onyx (`onyx-1`) on 2026-12-12: `TotalSupply()`, `BalanceOf(...)` and `Render("")` of `gno.land/r/gnoland/wugnot` in one batch request (0.9 s).

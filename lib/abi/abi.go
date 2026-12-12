@@ -93,9 +93,21 @@ func FromQFuncs(pkgPath string, data []byte) (Realm, error) {
 
 // IsRealmType reports whether a Gno type string is the builtin `realm` type,
 // which marks a crossing function when it is the first parameter.
+//
+// Source code says `realm`; older nodes say `.uverse.realm`; live nodes
+// (gno v1.8, Onyx) spell out its sealed interface:
+// `interface {.seal func(); Address func() .uverse.address; ...}`.
+// Only the builtin can have the `.seal` method (a leading dot is not a
+// legal Go/Gno identifier), so `.seal` plus a `.uverse.realm` method is
+// the realm interface and nothing a realm author could declare.
 func IsRealmType(t string) bool {
 	t = strings.TrimSpace(t)
-	return t == "realm" || t == ".uverse.realm"
+	if t == "realm" || t == ".uverse.realm" {
+		return true
+	}
+	return strings.HasPrefix(t, "interface {") &&
+		strings.Contains(t, ".seal func()") &&
+		strings.Contains(t, ".uverse.realm")
 }
 
 func (r *Realm) sort() {
