@@ -8,7 +8,7 @@
 - [x] Descriptors + starter-descriptor generator; curated foo20 descriptor
 - [x] CLI with exit code 3 on danger
 - [x] Checked against the live testnet: `scribe abi --rpc`, `scribe gen --rpc`, `scribe multicall` (Onyx)
-- [ ] Deploy the demo realm (tavernbank) to the testnet
+- [x] Deploy the demo realm (tavernbank) to the testnet (tx on chain; waiting for Onyx's package checker to enable it)
 - [x] `adapters/gnoclient` compiles (gno v1.8.1)
 - [ ] `adapters/gnoclient` used for one real transaction
 - [x] Session kit core, Go + TS, byte-identical (keys, grant, guard, sign bytes)

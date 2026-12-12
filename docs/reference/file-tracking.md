@@ -20,6 +20,12 @@ Update this table when a file is added or moved.
 | [docs/decisions/004-typescript-output.md](../decisions/004-typescript-output.md) | ADR 004 (rejected) |
 | [docs/decisions/005-session-kit.md](../decisions/005-session-kit.md) | ADR 005 (proposed) |
 | `test/features/session-kit.md` | Test spec: session kit |
+| [docs/operations/README.md](../operations/README.md) | Operations log: VERIFIED / NOT VERIFIED evidence |
+| [docs/operations/test-report.md](../operations/test-report.md) | Test report, offline and live |
+| [docs/operations/bugs.md](../operations/bugs.md) | Bug log |
+| [docs/operations/live-output.md](../operations/live-output.md) | Real output from the Onyx testnet |
+| [docs/operations/transactions.md](../operations/transactions.md) | Live transaction log |
+| `test/fixtures/qfuncs_wugnot_onyx.json` | Real `vm/qfuncs` answer from Onyx (realm type as sealed interface) |
 | `lib/session/key.go`, `bech32.go`, `grant.go`, `sign.go`, `account.go` | Session kit (Go) |
 | `lib/rpc/batch.go` | Multicall, session account queries |
 | `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |

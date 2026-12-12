@@ -2,6 +2,13 @@
 
 Evidence for VERIFIED claims: test runs, transaction hashes, links.
 
+| Doc | What's in it |
+|---|---|
+| [test-report.md](test-report.md) | What was tested, how, the result, and what is not tested yet |
+| [bugs.md](bugs.md) | Bugs and issues found, with cause, fix and state |
+| [live-output.md](live-output.md) | Real command output from the Onyx testnet |
+| [transactions.md](transactions.md) | Every live transaction, accounts and deployed packages |
+
 | Date | What | Result | Evidence |
 |---|---|---|---|
 | 2026-12-12 | `./scripts/check.sh` (gofmt, vet, tests: abi, codegen, clearsign, rpc, runtime, examples) | VERIFIED offline | test output in commit message of `feat/sdk-v0` |
@@ -16,4 +23,12 @@ Evidence for VERIFIED claims: test runs, transaction hashes, links.
 | 2026-12-12 | Onyx sometimes answers in over 15 s; RPC client timeout raised to 30 s | VERIFIED live | earlier runs failed with `Client.Timeout exceeded` |
 | 2026-12-12 | `adapters/gnoclient` compiles and vets against gno v1.8.1 (Go 1.27.5) | VERIFIED build | `go build ./... && go vet ./...` in `adapters/gnoclient`; CI job `adapter` |
 | — | `adapters/gnoclient` one real transaction | NOT VERIFIED | needs testnet + funded key |
-| — | `tavernbank` `gno test` + deploy | NOT VERIFIED | needs gno toolchain |
+| 2026-12-12 | `tavernbank` deployed to Onyx as `gno.land/r/g1tdw9evet6kts0xjg499tvknwaxz4zzqqugjyxf/tavernbank` (gnokey addpkg) | VERIFIED on chain | tx `7dd003067289e0658456be50b518b54f8089703177f8ced0f8f5e71aae082329`, height 1810196, `success:true`, gas 5,164,413 |
+| — | Read the deployed tavernbank (`scribe abi --rpc`, multicall) | NOT VERIFIED | Onyx serves a new package only after its checker passes it; the checker (gpas.onyx.testnets.gno.land) was degraded, last pass 05:11Z, so the package is "not found" until it catches up |
+| — | `tavernbank` `gno test` | NOT VERIFIED | needs gno toolchain |
+
+## Testnet notes (Onyx)
+
+- Minimum gas price is 1 ugnot per 1,000 gas: `-gas-fee` must be at least `gas-wanted / 1000` ugnot, or the node answers `insufficient fees`.
+- You can deploy only under your own namespace: `gno.land/r/<your g1 address>/...` (or a registered name).
+- A new package is served only after the package checker passes it; look it up at https://gpas.onyx.testnets.gno.land/?path=<pkgpath>.

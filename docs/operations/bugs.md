@@ -1,0 +1,86 @@
+# Bug log
+
+Bugs and issues found while testing Scribe, newest first. Each entry says what broke, how it showed up, and its state.
+Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report.md) and [transactions.md](transactions.md).
+
+| ID | Title | Area | Severity | State |
+|---|---|---|---|---|
+| [B1](#b1-gen---rpc-skipped-every-write-function-on-live-realms) | `gen --rpc` skipped every write function on live realms | `lib/abi` | High | Fixed (`acb595a`) |
+| [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Mitigated (`acb595a`), follow-up open |
+| [B3](#b3---rpc-examples-used-a-realm-that-is-not-on-onyx) | `--rpc` examples used a realm that is not on Onyx | docs | Medium | Fixed (`acb595a`) |
+| [B4](#b4-session-commands-overpay-fees-about-1000x) | Session commands overpay fees about 1000x | `app/scribe` | Medium | Open |
+| [B5](#b5-node-errors-print-a-full-stack-trace) | Node errors print a full stack trace | `lib/rpc` | Low | Open |
+| [B6](#b6-getting-started-guide-misses-the-go-path-step) | Getting-started guide misses the Go PATH step | docs | Low | Open |
+| [B7](#b7-ci-warnings-node-20-actions-no-go-cache) | CI warnings: Node 20 actions, no Go cache | CI | Low | Open |
+| [E1](#e1-onyx-package-checker-is-stale-new-packages-not-served) | Onyx package checker is stale: new packages not served | Onyx (external) | Blocks live realm tests | Open, reported to Gno team |
+
+---
+
+## B1. `gen --rpc` skipped every write function on live realms
+
+- **Found:** 2026-12-12, live test against Onyx (`onyx-1`).
+- **Symptom:** `scribe gen --rpc … --pkg gno.land/r/gnoland/wugnot` produced only the 4 query methods. `Transfer`, `Approve`, `TransferFrom`, `Deposit` and `Withdraw` were listed as skipped: *"parameter cur has type interface {.seal func(); …}, which MsgCall cannot pass"*.
+- **Cause:** Onyx (gno v1.8) reports the builtin `realm` type in `vm/qfuncs` as its sealed interface, `interface {.seal func(); Address func() .uverse.address; …}`. `abi.IsRealmType` only knew `realm` and `.uverse.realm`, so no live function was marked crossing. Offline tests could not catch it: they use source files and an older qfuncs fixture.
+- **Fix:** `IsRealmType` also accepts an interface with the `.seal` method and a `.uverse.realm` method. Only the builtin can have `.seal` (a leading dot is not a legal identifier), so no realm author can fake it.
+- **Test:** `TestFromQFuncsLiveRealmType` and `TestIsRealmType` in `lib/abi/abi_test.go`, using the node's real answer saved as `test/fixtures/qfuncs_wugnot_onyx.json`. Both failed before the fix and pass after it.
+- **Verified live:** the regenerated wugnot client has 9 functions, 0 skipped, and `Transfer` builds a valid `vm.m_call` (see [live-output.md](live-output.md#gen---rpc-wugnot)).
+- **Open question for the Gno team:** is this type spelling stable? (question 5 in the Discord message below)
+
+## B2. RPC requests timed out on Onyx
+
+- **Symptom:** some `scribe abi --rpc` and `scribe multicall` runs failed with `context deadline exceeded (Client.Timeout exceeded while awaiting headers)`. The same request often worked a few seconds later, in under 1 s.
+- **Cause:** the public node sometimes takes more than 15 s to answer; the client timeout was 15 s.
+- **Mitigation:** timeout raised to 30 s in `rpc.New` (`lib/rpc/rpc.go`).
+- **Still open:** no retry and no `--timeout` flag. Proposed: one retry on timeout for read-only queries, and a `--timeout` flag on `abi`, `gen` and `multicall`.
+
+## B3. `--rpc` examples used a realm that is not on Onyx
+
+- **Symptom:** the README and guides told users to run `scribe abi --rpc … --pkg gno.land/r/demo/defi/foo20`. On Onyx that returns `package not found`, so the first command a new user tries fails.
+- **Fix:** the `--rpc` examples now use `gno.land/r/gnoland/wugnot`, a GRC20 realm that exists on Onyx. Offline examples still use the foo20 source fixture.
+
+## B4. Session commands overpay fees about 1000x
+
+- **Symptom:** `scribe session grant`, `session sign` and `session revoke` build transactions with `gas_fee: 1000000ugnot` (1 GNOT) for 0.5 to 1 M gas (`app/scribe/session.go:75`, `:181`). The session-keys guide uses the same numbers.
+- **Why it matters:** Onyx's minimum is 1 ugnot per 1,000 gas, so 1 M gas needs only 1,000 ugnot. Network fees count against a session's spend limit, so with the example limit of 5 GNOT a day the session runs dry after about 5 actions.
+- **Proposed fix:** default `gas_fee` to `gas_wanted / 1000` plus a margin (or read the node's gas price), add `--gas-fee` and `--gas-wanted` flags, and update the guide.
+- **State:** open. Not changed yet because it touches money rules (AGENTS.md rule 2: ask the owner first).
+
+## B5. Node errors print a full stack trace
+
+- **Symptom:** when the node refuses a query (for example `package not found`), Scribe prints the node's whole error, including 20+ lines of Go stack trace from inside the node.
+- **Proposed fix:** print the first `Msg Traces` line (for example `package not found: gno.land/r/…`) and keep the full text behind a `-v` flag.
+
+## B6. Getting-started guide misses the Go PATH step
+
+- **Symptom:** after `go install …/gnokey@latest` (or `go install …/scribe@latest`), the shell says `command not found`. Go installs to `~/go/bin`, which is not on a default macOS PATH.
+- **Proposed fix:** add to `docs/guides/getting-started.md`: `export PATH="$HOME/go/bin:$PATH"` in `~/.zshrc`, and how to install gnokey.
+
+## B7. CI warnings: Node 20 actions, no Go cache
+
+- **Symptom:** the first GitHub run passed with warnings. The v4 actions (`checkout`, `setup-go@v5`, `setup-node`, `upload-artifact`, `deploy-pages`) target Node 20, which GitHub is retiring, and the `test` job cannot cache Go modules because the core module has no `go.sum`.
+- **Proposed fix:** bump the actions to their Node 24 majors; set `cache: false` on the core job's `setup-go`.
+
+## E1. Onyx package checker is stale: new packages not served
+
+- **Not a Scribe bug.** Blocks reading any realm deployed after the outage.
+- **Symptom:** tavernbank was deployed with `success:true` (tx `7dd00306…2329`, height 1810196), but `vm/qfuncs` and `vm/qeval` still return `vm.InvalidPkgPathError` for it.
+- **Cause:** Onyx serves a new package only after its package checker passes it. https://gpas.onyx.testnets.gno.land says *"degraded … Last pass 2026-12-12T05:11:28Z"*. At 16:34 UTC it reported *"No package gno.land/r/g1tdw9evet6kts0xjg499tvknwaxz4zzqqugjyxf/tavernbank is known."*
+- **Gno team answer (Gnome Tavern Helper, from the team FAQ):** every new package goes through automatic checks; packages that pass are enabled automatically, so **no redeploy is needed**. Statuses: *In review queue* (received, waiting), *Passed* (enabled), *Does not compile* (error with file and line shown below the table; fix and redeploy). If a package is in the queue, the team is aware. **Gnome Tavern submissions must show Passed on Onyx before submitting.**
+- **Our state:** gpas says "No package … is known" (not yet "In review queue"), consistent with the checker not having run since 05:11Z.
+- **Next:** re-check https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1tdw9evet6kts0xjg499tvknwaxz4zzqqugjyxf/tavernbank until it says Passed, then run `scribe abi --rpc` and `multicall` on it. If it says Does not compile, fix the error and redeploy. Questions 4 and 5 below are still unanswered.
+
+### Message for the Gno team
+
+> **Onyx package checker (gpas) degraded since 05:11 UTC: new packages not served**
+>
+> gpas shows *"degraded … Last pass 2026-12-12T05:11:28Z"*. My `addpkg` succeeded on chain, but `vm/qfuncs` / `vm/qeval` return `vm.InvalidPkgPathError`, and gpas says "No package … is known".
+>
+> - Chain `onyx-1`, RPC `https://rpc.latest.testnets.gno.land:443`
+> - Package `gno.land/r/g1tdw9evet6kts0xjg499tvknwaxz4zzqqugjyxf/tavernbank`
+> - Tx `7dd003067289e0658456be50b518b54f8089703177f8ced0f8f5e71aae082329`, height 1810196, `success:true`, gas used 5,164,413
+>
+> 1. Is the checker outage known, and is there an ETA?
+> 2. Will packages deployed during the outage be picked up automatically, or must they be redeployed?
+> 3. What does the checker test before it passes a package?
+> 4. While it is down, what is the recommended way to test a new realm against Onyx-equivalent code (gnodev at the Onyx version)?
+> 5. `vm/qfuncs` on Onyx reports `cur realm` as the sealed interface (`interface {.seal func(); …}`) instead of `.uverse.realm`. Is that spelling stable, or is there a better way to detect crossing functions from qfuncs?
