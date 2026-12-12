@@ -20,5 +20,19 @@
     "url": "git+https://github.com/0xGp/scribe.git",
     "directory": "ts/session-kit"
   },
-  "homepage": "https://0xgp.github.io/scribe/"
+  "homepage": "https://0xgp.github.io/scribe/",
+  "dependencies": {
+    "@gnolang/gno-js-client": "^4.1.0",
+    "@gnolang/tm2-js-client": "^4.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./chain": {
+      "types": "./dist/chain.d.ts",
+      "default": "./dist/chain.js"
+    }
+  }
 }

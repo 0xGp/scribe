@@ -4,7 +4,10 @@
 //   const grant = buildGrant(user, key, { realms: [REALM], spendLimit: "5000000ugnot", spendPeriodS: 86400 });
 //   await wallet.signAndSend([grant]);                       // the ONE wallet popup
 //   const sig = await guardedSign(key, allowPaths(policy), doc); // every later action, no popup
-//   await broadcastSessionTx(rpcUrl, doc, sig);              // TODO, see broadcast.ts
+//
+// Sending to a node lives in a separate entry point so this one stays
+// dependency-free for browsers without a bundler:
+//   import { SessionClient } from "scribe-session-kit/chain";
 
 export { SessionKey, addressOf, type PubKeyJSON } from "./key.js";
 export { isAddress, encodeAddress } from "./bech32.js";
@@ -13,5 +16,4 @@ export {
   MAX_ALLOW_PATHS, MAX_DURATION_S, DEFAULT_TTL_S,
   type Policy, type Msg, type SignDoc, type SessionSignature,
 } from "./session.js";
-export { broadcastSessionTx, fetchSessionAccount } from "./broadcast.js";
 export { saveKey, loadKey, deleteKey } from "./storage.js";

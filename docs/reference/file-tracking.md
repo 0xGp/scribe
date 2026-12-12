@@ -24,7 +24,9 @@ Update this table when a file is added or moved.
 | `lib/rpc/batch.go` | Multicall, session account queries |
 | `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |
 | `adapters/gnoclient/session.go` | Session tx building (NOT VERIFIED) |
-| `ts/session-kit/` | Session kit (TS): `src/*.ts`, `test/vector.test.mjs` |
+| `ts/session-kit/` | Session kit (TS): `src/*.ts`; `src/chain.ts` = `SessionClient` (entry `scribe-session-kit/chain`); tests `test/vector.test.mjs`, `test/chain.test.mjs` |
+| `docs/guides/*.md` | Developer guides: getting started, typed clients, clear signing, session keys, multicall, CLI |
+| `lib/*/example_test.go` | Runnable Go usage examples (shown on pkg.go.dev) |
 | `scripts/sessionvector/main.go` | Writes `test/fixtures/session_vector.json` |
 | `test/fixtures/session_vector.json` | Go→TS cross-language vector |
 | [docs/decisions/001-stdlib-only-core.md](../decisions/001-stdlib-only-core.md) | ADR 001 |

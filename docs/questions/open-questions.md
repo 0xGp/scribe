@@ -12,5 +12,5 @@ Suggestions that are not in scope. Do not build these until the owner accepts th
 | 7 | npm package name for the session kit | decided 12 Dec: `scribe-session-kit` (free on npm). Publishing before the deadline: open |
 | 10 | License for the public repo (none chosen yet; no LICENSE file). | open |
 | 8 | Does Adena sign `MsgCreateSession` (and revoke)? If not, the grant is signed with gnokey in the demo. | open |
-| 9 | Does `@gnolang/tm2-js-client`'s Signature type carry `session_addr`? If not, contribute it or encode it ourselves. | open |
+| 9 | Does tm2-js-client carry `session_addr`? | answered 12 Dec: yes since 4.0.0; its Wallet still signs only with the main key, so the kit signs as the session |
 | 5 | Exact `vm/qfuncs` JSON on the live chain: the fixture was written from `vm/types.go`, not captured live. | open |

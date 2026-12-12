@@ -89,7 +89,9 @@ docs/                   scope, architecture, EIP mapping, roadmap, decisions
 agents/  deploy/  scripts/  db/   from the architecture scaffold
 ```
 
-Start with [docs/SCOPE.md](docs/SCOPE.md), [docs/architecture.md](docs/architecture.md) and [docs/research/eip-mapping.md](docs/research/eip-mapping.md).
+**Using Scribe in your project:** see the [developer guides](docs/guides/README.md) (getting started, typed clients, clear signing, session keys, multicall, CLI).
+
+For how it's built, start with [docs/SCOPE.md](docs/SCOPE.md), [docs/architecture.md](docs/architecture.md) and [docs/research/eip-mapping.md](docs/research/eip-mapping.md).
 
 ## Test
 

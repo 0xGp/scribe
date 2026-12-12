@@ -16,7 +16,8 @@ const grant = buildGrant(user, key, policy);               // MsgCreateSession
 //   "calls to gno.land/r/me/tavernbank (and realms under it) · up to 5 GNOT every 1 day · expires …"
 
 const sig = await guardedSign(key, allowPaths(policy), doc); // every later action: no popup
-// broadcastSessionTx(...)                                   // Mon 14 Dec (TODO)
+// import { SessionClient } from "scribe-session-kit/chain";
+// await (await SessionClient.connect({ rpcUrl, master: user, key })).call(REALM, "Order", ["ale", "450"]);
 ```
 
 Same in Go (`lib/session`) and from the CLI:
@@ -49,6 +50,6 @@ Policies with no realm, non-realm paths (`gno.land/p/...`), malformed spend limi
 | `app/scribe/session.go` (CLI: grant, sign, revoke) | built, tried locally |
 | `ts/session-kit/src/{key,bech32,gojson,session}.ts` | built, tested against the Go vector |
 | `ts/session-kit/src/storage.ts` (IndexedDB) | scaffold, untested in a browser |
-| `ts/session-kit/src/broadcast.ts` (account query, encode, broadcast) | TODO (Mon 14 Dec) |
+| `ts/session-kit/src/chain.ts` (`SessionClient`: session query, encode with tm2-js-client, broadcast) | built, tested against a fake node; live testnet NOT VERIFIED |
 | `adapters/gnoclient/session.go` (Go broadcast) | written, NOT VERIFIED |
 | `app/web-demo/` (grant preview, Adena grant attempt, popup-free local signing, guard refusal) | built, tested in headless Chrome; live broadcast TODO |
