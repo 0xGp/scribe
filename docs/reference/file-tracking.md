@@ -47,3 +47,6 @@ Update this table when a file is added or moved.
 | `test/fixtures/*.json` | Sample transactions and qfuncs JSON |
 | `test/features/*.md` | Test specs |
 | `scripts/check.sh` | gofmt, vet, tests |
+| `scripts/build-demo.sh` | Builds the web demo into `_site/` |
+| `app/web-demo/index.html`, `app.js` | Live demo page (GitHub Pages) |
+| `.github/workflows/ci.yml` | Tests on push; deploys the demo to Pages from `dev` |

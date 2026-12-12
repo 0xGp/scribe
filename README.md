@@ -1,6 +1,15 @@
 # Scribe
 
-Typed Go clients and clear signing for Gno.land realms.
+[![CI](https://github.com/0xGp/scribe/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/0xGp/scribe/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-session%20keys-9a4a1c)](https://0xgp.github.io/scribe/)
+[![Go Reference](https://pkg.go.dev/badge/github.com/0xGp/scribe.svg)](https://pkg.go.dev/github.com/0xGp/scribe)
+![Go](https://img.shields.io/badge/go-1.22%2B-00ADD8?logo=go&logoColor=white)
+![npm](https://img.shields.io/badge/npm-scribe--session--kit-CB3837?logo=npm&logoColor=white)
+[![Gnome Tavern Hackathon](https://img.shields.io/badge/Gnome%20Tavern-Hackathon%20entry-6b4f2a)](https://dorahacks.io/hackathon/gnome-tavern/detail)
+
+Typed Go clients, clear signing and dApp session keys for Gno.land realms.
+
+**[Try the live demo →](https://0xgp.github.io/scribe/)** approve one scoped grant, then sign orders with no wallet popup.
 
 - **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
 - **Session kit** (Go + TypeScript): the user approves one scoped grant ("only this realm, up to 5 GNOT a day, for 12 hours"), then the dApp acts without a wallet popup each time. The ERC-7715 idea, on Gno's built-in session keys.

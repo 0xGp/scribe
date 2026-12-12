@@ -24,3 +24,4 @@ dist/
 /bin/
 *.test
 *.out
+_site/

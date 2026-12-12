@@ -17,4 +17,4 @@
 | `lib/rpc/batch.go` | Multicall |
 | `ts/session-kit` | Browser session kit (TS) |
 | `scripts/sessionvector` | Writes the Go→TS session test vector |
-| `app/web-demo` (planned) | Adena demo page |
+| `app/web-demo` | Live demo page (GitHub Pages) |

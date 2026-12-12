@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%239a4a1c%22/%3E%3C/svg%3E">
+<title>Scribe: approve once, order freely (Gno.land session keys demo)</title>
+<meta name="description" content="Live demo of the Scribe session kit: one scoped grant, then dApp actions without a wallet popup, on Gno.land's built-in session keys.">
+<style>
+  :root {
+    --bg: #f6f1e7; --paper: #fffdf8; --ink: #2a2118; --muted: #6f6253; --line: #e4d9c6;
+    --accent: #9a4a1c; --accent-ink: #fff; --ok: #2f6b3a; --warn: #8a5a00; --bad: #a12a1f;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17130f; --paper: #211b15; --ink: #f1e8da; --muted: #b3a48f; --line: #3a3027;
+            --accent: #e08a4f; --accent-ink: #1a120b; --ok: #7cc48a; --warn: #e2b04a; --bad: #f08074; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  header h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }
+  header p { color: var(--muted); margin: 0 0 6px; max-width: 60ch; }
+  .status { display: inline-block; margin-top: 10px; font-size: .85rem; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 18px; margin-top: 22px; }
+  section h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+  section h2 .n { font-family: var(--mono); color: var(--accent); font-size: .9rem; }
+  section > p { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+  input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 14px var(--mono); }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  button { margin-top: 14px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .preview { margin-top: 14px; border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+  .preview .title { font-weight: 650; margin-bottom: 6px; }
+  .preview dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; font-size: .92rem; }
+  .preview dt { color: var(--muted); }
+  .preview dd { margin: 0; font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+  .note { font-size: .88rem; margin-top: 8px; }
+  .note.info { color: var(--muted); } .note.warn { color: var(--warn); } .note.bad { color: var(--bad); } .note.ok { color: var(--ok); }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; font: 12px/1.45 var(--mono); }
+  ol.log { margin: 12px 0 0; padding-left: 20px; font-size: .9rem; }
+  ol.log li { margin: 4px 0; }
+  footer { margin-top: 36px; color: var(--muted); font-size: .85rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Approve once. Order freely.</h1>
+    <p>Gno.land has session keys built into the chain. Scribe's session kit lets a dApp use them: the user approves one narrow grant, then the dApp acts without a wallet popup each time. It's the idea behind Ethereum's ERC-7715, without smart accounts.</p>
+    <p>Everything below runs in your browser with the real <code>scribe-session-kit</code> code.</p>
+    <span class="status" id="status">Loading…</span>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span> Who are you?</h2>
+    <p>Connect the Adena wallet, or paste any Gno address to try the flow.</p>
+    <label for="addr">Your address</label>
+    <input id="addr" placeholder="g1…" autocomplete="off" spellcheck="false">
+    <button id="connect" class="ghost">Connect Adena</button>
+    <div id="addrNote" class="note info"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> What may the session do?</h2>
+    <p>Name the realm, the spending cap and how long it lasts. The kit never asks for "everything" or for running custom scripts.</p>
+    <label for="realm">Realm</label>
+    <input id="realm" value="gno.land/r/scribe/tavernbank" spellcheck="false">
+    <div class="row">
+      <div><label for="limit">Spend limit (ugnot)</label><input id="limit" value="5000000"></div>
+      <div><label for="period">Resets every (hours)</label><input id="period" value="24"></div>
+      <div><label for="ttl">Expires in (hours)</label><input id="ttl" value="12"></div>
+    </div>
+    <button id="makeGrant">Create session key and grant</button>
+    <div id="grantPreview"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> Sign the grant once</h2>
+    <p>This is the only wallet popup. Adena support for session grants is not confirmed yet; if it refuses, copy the grant and sign it with <code>gnokey</code>.</p>
+    <button id="signGrant" disabled>Sign with Adena</button>
+    <button id="copyGrant" class="ghost" disabled>Copy grant JSON</button>
+    <div id="signNote" class="note info"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> Order without popups</h2>
+    <p>Each order is checked against the grant, then signed by the session key in your browser. Try calling a realm the grant doesn't cover: the kit refuses before it costs any gas.</p>
+    <button id="order" disabled>Order an ale (session-signed)</button>
+    <button id="outside" class="ghost" disabled>Call another realm</button>
+    <ol class="log" id="log"></ol>
+    <div class="note warn">Sending session-signed transactions to the testnet is still being built (Mon 14 Dec). Today this step signs locally and shows the signature.</div>
+  </section>
+
+  <footer>
+    <p>Part of <a href="https://github.com/0xGp/scribe">Scribe</a>: typed Go clients, clear signing and session keys for Gno.land. Built for the Gnome Tavern Hackathon.</p>
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

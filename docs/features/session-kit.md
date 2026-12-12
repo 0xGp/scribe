@@ -7,7 +7,7 @@
 ## What the developer can do
 
 ```ts
-import { SessionKey, buildGrant, allowPaths, guardedSign } from "@scribe-gno/session-kit";
+import { SessionKey, buildGrant, allowPaths, guardedSign } from "scribe-session-kit";
 
 const policy = { realms: ["gno.land/r/me/tavernbank"], spendLimit: "5000000ugnot", spendPeriodS: 86400, ttlS: 43200 };
 const key = await SessionKey.generate();                    // non-extractable, stays in the browser
@@ -51,4 +51,4 @@ Policies with no realm, non-realm paths (`gno.land/p/...`), malformed spend limi
 | `ts/session-kit/src/storage.ts` (IndexedDB) | scaffold, untested in a browser |
 | `ts/session-kit/src/broadcast.ts` (account query, encode, broadcast) | TODO (Mon 14 Dec) |
 | `adapters/gnoclient/session.go` (Go broadcast) | written, NOT VERIFIED |
-| `app/web-demo/` (Adena grant + popup-free orders) | TODO (Tue 15 Dec) |
+| `app/web-demo/` (grant preview, Adena grant attempt, popup-free local signing, guard refusal) | built, tested in headless Chrome; live broadcast TODO |

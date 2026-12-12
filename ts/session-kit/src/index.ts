@@ -1,4 +1,4 @@
-// @scribe-gno/session-kit: dApp session keys for Gno.land.
+// scribe-session-kit: dApp session keys for Gno.land.
 //
 //   const key = await SessionKey.generate();                  // stays in the browser
 //   const grant = buildGrant(user, key, { realms: [REALM], spendLimit: "5000000ugnot", spendPeriodS: 86400 });
