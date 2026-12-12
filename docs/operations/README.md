@@ -8,6 +8,7 @@ Evidence for VERIFIED claims: test runs, transaction hashes, links.
 | 2026-12-12 | Generator on the real foo20 source; generated client compiles and its call decodes to "Send 1,000 FOO to …" | VERIFIED offline | `examples/foo20client/example_test.go` |
 | 2026-12-12 | Session kit: Go tests; TS kit reproduces the Go vector (address, grant, sign bytes, signature); CLI grant → sign → guard refusal → revoke | VERIFIED offline | `./scripts/check.sh` output |
 | 2026-12-12 | Multicall against a fake batch node | VERIFIED offline | `TestQEvalMany` |
+| 2026-12-12 | TS `SessionClient` vs a fake node: tx decodes with tm2-js-client, signature verifies over the right sequence, out-of-scope and expired calls never sent | VERIFIED offline | `ts/session-kit/test/chain.test.mjs` |
 | — | Session sign bytes vs gnokey; live session-signed tx | NOT VERIFIED | needs testnet |
 | — | `scribe abi --rpc` against the live testnet | NOT VERIFIED | testnet RPC unreachable from the build environment |
 | — | `adapters/gnoclient` build and one real transaction | NOT VERIFIED | needs Go 1.25.9 + module download |

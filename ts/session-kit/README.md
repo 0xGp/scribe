@@ -7,7 +7,7 @@ dApp session keys for Gno.land: the user approves one scoped grant, then the dAp
 | `SessionKey` (WebCrypto ed25519, address) | built, tested |
 | `buildGrant`, `buildRevoke`, `allowPaths`, `guard`, `signBytes`, `guardedSign` | built, byte-identical to the Go package |
 | `saveKey`, `loadKey`, `deleteKey` (IndexedDB) | scaffold, untested in a browser |
-| `fetchSessionAccount`, `broadcastSessionTx` | TODO |
+| `SessionClient`, `fetchSessionAccount`, `buildSessionTx` (entry `scribe-session-kit/chain`) | built, tested against a fake node; live testnet not yet |
 
 ```bash
 npm install
