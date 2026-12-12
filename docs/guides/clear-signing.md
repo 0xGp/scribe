@@ -13,15 +13,16 @@ Max fee   1 GNOT (gas limit 2000000)
 ## From the command line
 
 ```bash
-scribe decode tx.json --registry registry/            # text
-scribe decode tx.json --registry registry/ --json     # for a UI
-gnokey maketx call … | scribe decode - --registry registry/
+scribe decode tx.json                                 # text
+scribe decode tx.json --json                          # for a UI
+# descriptors: built into scribe, plus ./registry if present, plus --registry DIR
+gnokey maketx call … | scribe decode -
 ```
 
 Exit code `3` means the preview carries a **danger** warning. Use it to stop automated signing:
 
 ```bash
-scribe decode tx.json --registry registry/ || { echo "refusing to sign"; exit 1; }
+scribe decode tx.json || { echo "refusing to sign"; exit 1; }
 ```
 
 Accepted input: an unsigned `std.Tx` (`{"msg": [...]}`), a sign document (`{"chain_id", "msgs": [...]}`), one message, or a list of messages.
@@ -62,7 +63,7 @@ A descriptor turns `Call Transfer on gno.land/r/… Argument 1: g1… Argument 2
 1. Generate a starter from the source:
 
    ```bash
-   scribe descriptor --src ./realms/tavernbank --out registry/tavernbank.json
+   scribe descriptor ./realms/tavernbank -o registry/tavernbank.json
    ```
 
 2. Edit it: write each `intent` as a sentence with `{param}` placeholders, set `format` (`address`, `amount` with `decimals` and `symbol`, `bool`, `timestamp`), add `risk` where it fits (`approval`, `admin`, `irreversible`), and label known addresses.

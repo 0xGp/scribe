@@ -3,8 +3,9 @@
 **What the developer can do:** run `scribe gen` on a realm (source folder, saved `vm/qfuncs` JSON, or a live node) and get a Go file with one method per exported function.
 
 ```bash
-scribe gen --src ./realms/tavernbank --package tavern --out tavern/client.go
-scribe gen --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/gnoland/wugnot --out wugnot/client.go
+scribe gen ./realms/tavernbank --package tavern -o tavern/client.go
+scribe gen gno.land/r/gnoland/wugnot -o wugnot/client.go     # Onyx by default
+scribe init && scribe gen && scribe gen --check            # every realm in scribe.json; --check for CI
 ```
 
 ```go

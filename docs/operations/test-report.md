@@ -46,6 +46,8 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | Gas price | `auth/gasprice` query; `scribe session grant --rpc` | Node answers `{"gas":"1000","price":"1ugnot"}`; grant fee 2000 ugnot for 1M gas |
 | Batch support | raw JSON-RPC batch of 2 `vm/qeval` queries | Node accepts batches |
 | Node speed | repeated queries | Sometimes over 15 s, sometimes HTTP 502 ([B2](bugs.md#b2-rpc-requests-timed-out-on-onyx), [B8](bugs.md#b8-gateway-errors-showed-as-a-json-parse-error)); now 30 s timeout and one retry. 3 rounds of `abi` + `multicall` after the fix: all answered |
+| Simpler CLI (2026-12-12) | no flags, Onyx default: `scribe inspect` and `scribe read` on wugnot; `scribe init`, `scribe gen`, `scribe gen --check` (passes, then fails with the stale file listed after an edit); `scribe decode` with no `--registry`; `--net moon` and a bad target | Pass: 5 calls + 4 queries listed; `TotalSupply()` = 2866652509; clear one-line errors |
+| Browser `read`/`inspect` (TS kit) | from Node, and from a web page on `http://localhost:8765` (cross-origin) | Pass: same calls/queries as Go, 3 reads in one request, `Nope()` gets its own error; Onyx answers CORS preflight with `access-control-allow-origin: *`; no console errors |
 | Deploy demo realm | `gnokey maketx addpkg` tavernbank | On chain, `success:true` ([transactions.md](transactions.md)) |
 | Read deployed realm | `scribe abi --rpc`, `multicall` on tavernbank | **Blocked:** Onyx has not enabled the package yet ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)) |
 

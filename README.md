@@ -13,13 +13,13 @@ Typed Go clients, clear signing and dApp session keys for Gno.land realms.
 
 - **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
 - **Session kit** (Go + TypeScript): the user approves one scoped grant ("only this realm, up to 5 GNOT a day, for 12 hours"), then the dApp acts without a wallet popup each time. The ERC-7715 idea, on Gno's built-in session keys.
-- **`scribe multicall`** reads many values in one request, like Ethereum's Multicall.
+- **`scribe inspect` / `scribe read`** show what a realm can do and read many values in one request, like Ethereum's Multicall. The same `read`/`inspect` run in the browser from the TS kit, with plain `fetch`.
 - **`scribe decode`** shows a Gno transaction in plain words before you sign it, with warnings for unlimited approvals, arbitrary scripts and broad session keys. It's the Gno take on EIP-712 / ERC-7730 clear signing, and it explains Gno's built-in session keys (Gno's answer to ERC-4337 session keys).
 
 Built for the [Gnome Tavern Hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) (Tool category).
 
 ```text
-$ scribe decode tx.json --registry registry/
+$ scribe decode tx.json
 Send 1,000 FOO to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj  [described]
    Realm      Foo token (gno.land/r/demo/defi/foo20)
    Recipient  g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj
@@ -35,27 +35,40 @@ go install github.com/0xGp/scribe/app/scribe@latest
 
 ## Use
 
+No URLs or flags to remember: Onyx (the testnet) is the default network.
+
 ```bash
-# Interface of a realm, as JSON
-scribe abi --src ./blockchain/realms/tavernbank
-scribe abi --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/gnoland/wugnot
+# Explore: what can this realm do? read values, many in one request
+scribe inspect gno.land/r/gnoland/wugnot
+scribe read    gno.land/r/gnoland/wugnot 'TotalSupply()' 'BalanceOf("g1…")'
 
-# Typed Go client
-scribe gen --src ./test/fixtures/foo20 --package foo20 --out foo20/client.go
+# Know what you sign: plain words, exit code 3 means "danger"
+scribe decode tx.json
 
-# Starter clear-signing descriptor (review it, then set "verified": true)
-scribe descriptor --src ./blockchain/realms/tavernbank --out registry/tavernbank.json
+# Typed Go clients for your project, kept up to date in CI
+scribe init                 # writes scribe.json: network + realms
+scribe gen                  # generates every client listed there
+scribe gen --check          # CI: fails if a client is out of date
+scribe gen ./my-realm -o client.go    # or one realm: a folder or gno.land/... path
 
-# Plain-language preview; exit code 3 means "danger"
-scribe decode tx.json --registry registry/
+# Make your realm readable in wallets (review, then set "verified": true)
+scribe descriptor ./my-realm -o registry/my-realm.json
 
 # Session keys: grant once, sign without popups, revoke
-scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --ttl 12h
-scribe session sign order.json --key session.key --rpc $SCRIBE_RPC_URL --master g1…
+scribe session grant  --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --ttl 12h
+scribe session sign   order.json --key session.key --master g1… --net onyx
 scribe session revoke --creator g1… --key session.key
+```
 
-# Many reads, one request
-scribe multicall --rpc $SCRIBE_RPC_URL --pkg gno.land/r/me/tavernbank 'TabOf("g1…")' 'Render("")'
+Pick another network with `--net mainnet|local|<url>`, `$SCRIBE_RPC_URL`, or `"network"` in `scribe.json`. Slow node? `--timeout 60s`. Node error? `-v` shows its full answer. `scribe help` lists everything.
+
+In the browser (no dependencies, plain `fetch`; Onyx allows cross-origin requests):
+
+```ts
+import { read, inspect } from "scribe-session-kit";
+const realm = await inspect("gno.land/r/gnoland/wugnot");          // realm.calls, realm.queries
+const [supply, mine] = await read("gno.land/r/gnoland/wugnot", ["TotalSupply()", `BalanceOf("${addr}")`]);
+// supply.value === "(2866652509 int64)"; a failed read has .error instead
 ```
 
 In Go:

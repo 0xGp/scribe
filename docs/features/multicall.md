@@ -12,7 +12,8 @@ res, err := rpc.New(url).QEvalMany([]runtime.Query{
 ```
 
 ```bash
-scribe multicall --rpc $SCRIBE_RPC_URL --pkg gno.land/r/me/tavernbank 'TabOf("g1…")' 'Render("")'
+scribe read gno.land/r/me/tavernbank 'TabOf("g1…")' 'Render("")'
+// browser: read(pkg, exprs) from scribe-session-kit (plain fetch)
 ```
 
 Works directly with the `runtime.Query` values that generated Go clients return.

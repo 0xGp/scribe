@@ -23,7 +23,7 @@
 - **Sign-In with Gno** (EIP-4361 idea): message format + Go server verifier.
 - **Dry run before signing** (`eth_call`/`estimateGas` idea) over gnoclient's `Simulate`/`EstimateGas`.
 - **Interface descriptors**: one descriptor for the GRC20 shape (`Transfer`, `Approve`, ...) applied to any realm that matches, so every token gets readable previews without its own file.
-- **`scribe gen --check`** for CI: fails when a generated client is out of date with the realm.
+- [x] **`scribe gen --check`** for CI: fails when a generated client is out of date with the realm (done early, with `scribe.json`).
 - Browser clear-signing preview (`ts/clearsign`) from the same registry.
 - Offer wallet-agnostic messages to gno-js-client's generator (ADR 004).
 
