@@ -10,6 +10,18 @@ dApp session keys for Gno.land: the user approves one scoped grant, then the dAp
 | `SessionClient`, `fetchSessionAccount`, `buildSessionTx` (entry `scribe-session-kit/chain`) | built, tested against a fake node; live testnet not yet |
 | `feeFor` (fee = chain minimum + 100%) | built, same cases as Go |
 | `read`, `inspect`, `resolveRpc`, `NETWORKS` (plain `fetch`, no dependencies) | built; tested against a fake node, live from Node and from a browser page on Onyx |
+| `decode`, `previewText`, `maxLevel`, `registryOf`, `formatCoins` (clear signing, no dependencies) | built; same output as Go on all 25 vector cases; used by the web demo |
+
+## Clear signing in the browser
+
+```ts
+import { decode, maxLevel, previewText } from "scribe-session-kit";
+const p = decode(adenaMessages, registry);   // or a tx / sign doc / JSON string
+p.actions[0].title;                          // "Send 1,000 FOO to g1…"
+if (maxLevel(p) === "danger") alert(previewText(p));
+```
+
+See [the clear-signing guide](../../docs/guides/clear-signing.md#in-a-web-dapp-typescript).
 
 ## Read realms from the browser
 

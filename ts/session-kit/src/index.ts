@@ -23,3 +23,8 @@ export {
   read, inspect, resolveRpc, isRealmType, shortLog, NETWORKS,
   type Network, type NodeOptions, type ReadResult, type RealmFunc, type RealmInfo,
 } from "./read.js";
+export {
+  decode, previewText, maxLevel, registryOf, formatCoins, formatUnits, coinsEmpty, KNOWN_DENOMS,
+  type Preview, type Action, type Field, type Warning, type Level,
+  type Descriptor, type FuncFormat, type ParamFormat, type Registry,
+} from "./clearsign.js";

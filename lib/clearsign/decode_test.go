@@ -121,3 +121,22 @@ func TestFormatCoins(t *testing.T) {
 		}
 	}
 }
+
+// Adena's DoContract takes {"type", "value"} messages; they decode like amino.
+func TestDecodeWalletStyleMessages(t *testing.T) {
+	amino := `{"@type":"/bank.MsgSend","from_address":"g1a","to_address":"g1b","amount":"1500000ugnot"}`
+	wallet := `{"type":"/bank.MsgSend","value":{"from_address":"g1a","to_address":"g1b","amount":"1500000ugnot"}}`
+	want, err := Decode([]byte(amino), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, in := range []string{wallet, "[" + wallet + "]", `{"messages":null,"msg":[` + wallet + `]}`} {
+		got, err := Decode([]byte(in), nil)
+		if err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		if got.Actions[0].Title != want.Actions[0].Title || got.Actions[0].Title != "Send 1.5 GNOT to g1b" {
+			t.Fatalf("%s: got %q", in, got.Actions[0].Title)
+		}
+	}
+}

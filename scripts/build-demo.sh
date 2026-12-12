@@ -8,4 +8,5 @@ cd "$(dirname "$0")/.."
 rm -rf _site && mkdir -p _site/kit
 cp app/web-demo/index.html app/web-demo/app.js _site/
 cp ts/session-kit/dist/*.js _site/kit/
+mkdir -p _site/registry && cp registry/*.json _site/registry/   # descriptors the page decodes with
 echo "built _site/"

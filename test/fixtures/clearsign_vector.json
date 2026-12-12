@@ -1,0 +1,2229 @@
+{
+  "cases": [
+    {
+      "name": "signdoc_send",
+      "input": "{\"account_number\":\"42\",\"chain_id\":\"onyx-1\",\"fee\":{\"amount\":[{\"amount\":\"1000000\",\"denom\":\"ugnot\"}],\"gas\":\"100000\"},\"memo\":\"\",\"msgs\":[{\"@type\":\"/bank.MsgSend\",\"from_address\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"to_address\":\"g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj\",\"amount\":\"2500000ugnot\"}],\"sequence\":\"7\"}\n",
+      "preview": {
+        "chain_id": "onyx-1",
+        "fee": "1 GNOT",
+        "gas_limit": "100000",
+        "actions": [
+          {
+            "type": "/bank.MsgSend",
+            "title": "Send 2.5 GNOT to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+            "verified": true,
+            "fields": [
+              {
+                "label": "From",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              },
+              {
+                "label": "To",
+                "value": "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj"
+              },
+              {
+                "label": "Amount",
+                "value": "2.5 GNOT"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Send 2.5 GNOT to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj  [described]\n   From    g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   To      g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj\n   Amount  2.5 GNOT\n\nNetwork   onyx-1\nMax fee   1 GNOT (gas limit 100000)\n"
+    },
+    {
+      "name": "tx_approve_unlimited",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_call\",\"caller\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"send\":\"\",\"pkg_path\":\"gno.land/r/demo/defi/foo20\",\"func\":\"Approve\",\"args\":[\"g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq\",\"9223372036854775807\"]}],\"fee\":{\"gas_wanted\":\"2000000\",\"gas_fee\":\"1000000ugnot\"},\"signatures\":null,\"memo\":\"\"}\n",
+      "preview": {
+        "fee": "1 GNOT",
+        "gas_limit": "2000000",
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Allow g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq to spend unlimited FOO from your wallet",
+            "realm": "gno.land/r/demo/defi/foo20",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Foo token (gno.land/r/demo/defi/foo20)"
+              },
+              {
+                "label": "Function",
+                "value": "Approve"
+              },
+              {
+                "label": "Spender",
+                "value": "g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq"
+              },
+              {
+                "label": "Allowance",
+                "value": "unlimited FOO"
+              },
+              {
+                "label": "Signer",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "danger",
+                "text": "Unlimited approval: the spender could take all of this token you ever hold."
+              },
+              {
+                "level": "warn",
+                "text": "This gives another address the right to move your tokens."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Allow g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq to spend unlimited FOO from your wallet  [described]\n   Realm      Foo token (gno.land/r/demo/defi/foo20)\n   Function   Approve\n   Spender    g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq\n   Allowance  unlimited FOO\n   Signer     g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   [!!] Unlimited approval: the spender could take all of this token you ever hold.\n   [!] This gives another address the right to move your tokens.\n\nMax fee   1 GNOT (gas limit 2000000)\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "tx_run",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_run\",\"caller\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"send\":\"\",\"max_deposit\":\"\",\"package\":{\"name\":\"main\",\"path\":\"\",\"files\":[{\"name\":\"script.gno\",\"body\":\"package main\\nfunc main() { /* ... */ }\\n\"}]},\"max_send\":\"50000000ugnot\"}],\"fee\":{\"gas_wanted\":\"5000000\",\"gas_fee\":\"1000000ugnot\"},\"signatures\":null,\"memo\":\"\"}\n",
+      "preview": {
+        "fee": "1 GNOT",
+        "gas_limit": "5000000",
+        "actions": [
+          {
+            "type": "/vm.m_run",
+            "title": "Run a custom script as you",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Files",
+                "value": "script.gno"
+              },
+              {
+                "label": "Code size",
+                "value": "39 bytes"
+              },
+              {
+                "label": "Signer",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              },
+              {
+                "label": "Can move coins out of your account",
+                "value": "up to 50 GNOT"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "danger",
+                "text": "This runs arbitrary code with your identity. It can call any realm as you. Only sign if you trust where the script came from, and read it first."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Run a custom script as you\n   Files                               script.gno\n   Code size                           39 bytes\n   Signer                              g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   Can move coins out of your account  up to 50 GNOT\n   [!!] This runs arbitrary code with your identity. It can call any realm as you. Only sign if you trust where the script came from, and read it first.\n\nMax fee   1 GNOT (gas limit 5000000)\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "tx_session_scoped",
+      "input": "{\"msg\":[{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"session_key\":{\"@type\":\"/tm.PubKeySecp256k1\",\"value\":\"A+FhNtsXHjLfSJk1lB8FbiL4mGd2y8Z9WbJ1Bw2zzGzp\"},\"expires_at\":\"1797465600\",\"allow_paths\":[\"vm/exec:gno.land/r/scribe/tavernbank\"],\"spend_limit\":\"2000000ugnot\",\"spend_period\":\"86400\"}],\"fee\":{\"gas_wanted\":\"1000000\",\"gas_fee\":\"100000ugnot\"},\"signatures\":null,\"memo\":\"\"}\n",
+      "preview": {
+        "fee": "0.1 GNOT",
+        "gas_limit": "1000000",
+        "actions": [
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              },
+              {
+                "label": "Session key",
+                "value": "A+FhNtsX…2zzGzp"
+              },
+              {
+                "label": "Expires",
+                "value": "2026-12-17 00:00 UTC"
+              },
+              {
+                "label": "Allowed",
+                "value": "calls to gno.land/r/scribe/tavernbank (and realms under it)"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 2 GNOT every 1 day"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Give a session key permission to act for you  [described]\n   Account      g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   Session key  A+FhNtsX…2zzGzp\n   Expires      2026-12-17 00:00 UTC\n   Allowed      calls to gno.land/r/scribe/tavernbank (and realms under it)\n   Spending     up to 2 GNOT every 1 day\n   [i] Network fees paid by the session count against its spending limit.\n\nMax fee   0.1 GNOT (gas limit 1000000)\n",
+      "max_level": "info"
+    },
+    {
+      "name": "tx_session_wildcard",
+      "input": "{\"msg\":[{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"session_key\":{\"@type\":\"/tm.PubKeySecp256k1\",\"value\":\"A+FhNtsXHjLfSJk1lB8FbiL4mGd2y8Z9WbJ1Bw2zzGzp\"},\"expires_at\":\"0\",\"allow_paths\":[\"*\"],\"spend_limit\":\"\",\"spend_period\":\"0\"}],\"fee\":{\"gas_wanted\":\"1000000\",\"gas_fee\":\"100000ugnot\"},\"signatures\":null,\"memo\":\"\"}\n",
+      "preview": {
+        "fee": "0.1 GNOT",
+        "gas_limit": "1000000",
+        "actions": [
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              },
+              {
+                "label": "Session key",
+                "value": "A+FhNtsX…2zzGzp"
+              },
+              {
+                "label": "Expires",
+                "value": "never (until you revoke it)"
+              },
+              {
+                "label": "Allowed",
+                "value": "everything"
+              },
+              {
+                "label": "Spending",
+                "value": "none (it cannot spend coins, including fees)"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This session never expires."
+              },
+              {
+                "level": "danger",
+                "text": "The session can do anything your account can (except manage sessions)."
+              },
+              {
+                "level": "info",
+                "text": "With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Give a session key permission to act for you  [described]\n   Account      g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   Session key  A+FhNtsX…2zzGzp\n   Expires      never (until you revoke it)\n   Allowed      everything\n   Spending     none (it cannot spend coins, including fees)\n   [!] This session never expires.\n   [!!] The session can do anything your account can (except manage sessions).\n   [i] With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees.\n\nMax fee   0.1 GNOT (gas limit 1000000)\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "tx_transfer",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_call\",\"caller\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"send\":\"\",\"max_deposit\":\"\",\"pkg_path\":\"gno.land/r/demo/defi/foo20\",\"func\":\"Transfer\",\"args\":[\"g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj\",\"10000000\"]}],\"fee\":{\"gas_wanted\":\"2000000\",\"gas_fee\":\"1000000ugnot\"},\"signatures\":null,\"memo\":\"rent\"}\n",
+      "preview": {
+        "fee": "1 GNOT",
+        "gas_limit": "2000000",
+        "memo": "rent",
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Send 1,000 FOO to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+            "realm": "gno.land/r/demo/defi/foo20",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Foo token (gno.land/r/demo/defi/foo20)"
+              },
+              {
+                "label": "Function",
+                "value": "Transfer"
+              },
+              {
+                "label": "Recipient",
+                "value": "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj"
+              },
+              {
+                "label": "Amount",
+                "value": "1,000 FOO"
+              },
+              {
+                "label": "Signer",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Send 1,000 FOO to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj  [described]\n   Realm      Foo token (gno.land/r/demo/defi/foo20)\n   Function   Transfer\n   Recipient  g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj\n   Amount     1,000 FOO\n   Signer     g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n\nMax fee   1 GNOT (gas limit 2000000)\nMemo      rent\n"
+    },
+    {
+      "name": "tx_unknown_realm",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_call\",\"caller\":\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\",\"send\":\"5000000ugnot\",\"pkg_path\":\"gno.land/r/someone/airdrop\",\"func\":\"Claim\",\"args\":[\"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\"]}],\"fee\":{\"gas_wanted\":\"3000000\",\"gas_fee\":\"1000000ugnot\"},\"signatures\":null,\"memo\":\"\"}\n",
+      "preview": {
+        "fee": "1 GNOT",
+        "gas_limit": "3000000",
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Call Claim on gno.land/r/someone/airdrop",
+            "realm": "gno.land/r/someone/airdrop",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "gno.land/r/someone/airdrop"
+              },
+              {
+                "label": "Function",
+                "value": "Claim"
+              },
+              {
+                "label": "Argument 1",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              },
+              {
+                "label": "Coins sent with the call",
+                "value": "5 GNOT"
+              },
+              {
+                "label": "Signer",
+                "value": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "No description for this realm: the arguments are shown raw. Check the realm path carefully."
+              },
+              {
+                "level": "warn",
+                "text": "You send 5 GNOT to the realm with this call."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Call Claim on gno.land/r/someone/airdrop\n   Realm                     gno.land/r/someone/airdrop\n   Function                  Claim\n   Argument 1                g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   Coins sent with the call  5 GNOT\n   Signer                    g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\n   [!] No description for this realm: the arguments are shown raw. Check the realm path carefully.\n   [!] You send 5 GNOT to the realm with this call.\n\nMax fee   1 GNOT (gas limit 3000000)\n",
+      "max_level": "warn"
+    },
+    {
+      "name": "edge_formats_unverified",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_call\",\"caller\":\"g1me\",\"send\":\"2500000ugnot\",\"max_deposit\":\"100ugnot\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Configure\",\"args\":[\"g1treasury\",\"true\",\"1797465600\",\"1234567\",\"hi \u003cb\u003e\"]}],\"fee\":{\"gas_wanted\":\"2000000\",\"gas_fee\":\"4000ugnot\"},\"memo\":\"order #7\",\"chain_id\":\"onyx-1\"}",
+      "preview": {
+        "chain_id": "onyx-1",
+        "fee": "0.004 GNOT",
+        "gas_limit": "2000000",
+        "memo": "order #7",
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Set Treasury (g1treasury) paused=yes until 2026-12-17 00:00 UTC, cap 1.234567, note hi \u003cb\u003e",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Configure"
+              },
+              {
+                "label": "Who",
+                "value": "Treasury (g1treasury)"
+              },
+              {
+                "label": "Paused",
+                "value": "yes"
+              },
+              {
+                "label": "Until",
+                "value": "2026-12-17 00:00 UTC"
+              },
+              {
+                "label": "Cap",
+                "value": "1.234567"
+              },
+              {
+                "label": "Note",
+                "value": "hi \u003cb\u003e"
+              },
+              {
+                "label": "Coins sent with the call",
+                "value": "2.5 GNOT"
+              },
+              {
+                "label": "Storage deposit up to",
+                "value": "0.0001 GNOT"
+              },
+              {
+                "label": "Signer",
+                "value": "g1me"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This is an admin action on the realm."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              },
+              {
+                "level": "warn",
+                "text": "You send 2.5 GNOT to the realm with this call."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Set Treasury (g1treasury) paused=yes until 2026-12-17 00:00 UTC, cap 1.234567, note hi \u003cb\u003e\n   Realm                     Format test (gno.land/r/test/formats)\n   Function                  Configure\n   Who                       Treasury (g1treasury)\n   Paused                    yes\n   Until                     2026-12-17 00:00 UTC\n   Cap                       1.234567\n   Note                      hi \u003cb\u003e\n   Coins sent with the call  2.5 GNOT\n   Storage deposit up to     0.0001 GNOT\n   Signer                    g1me\n   [!] This is an admin action on the realm.\n   [i] This description was generated, not reviewed.\n   [!] You send 2.5 GNOT to the realm with this call.\n\nNetwork   onyx-1\nMax fee   0.004 GNOT (gas limit 2000000)\nMemo      order #7\n",
+      "max_level": "warn"
+    },
+    {
+      "name": "edge_formats_odd_values",
+      "input": "[{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Configure\",\"args\":[\"g1other\",\"false\",\"soon\",\"-1500\",\"x\",\"extra1\",\"extra2\"]}]",
+      "preview": {
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Set g1other paused=no until soon, cap -0.0015, note x",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Configure"
+              },
+              {
+                "label": "Who",
+                "value": "g1other"
+              },
+              {
+                "label": "Paused",
+                "value": "no"
+              },
+              {
+                "label": "Until",
+                "value": "soon"
+              },
+              {
+                "label": "Cap",
+                "value": "-0.0015"
+              },
+              {
+                "label": "Note",
+                "value": "x"
+              },
+              {
+                "label": "Extra argument 6",
+                "value": "extra1"
+              },
+              {
+                "label": "Extra argument 7",
+                "value": "extra2"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "The call has more arguments than its description lists."
+              },
+              {
+                "level": "warn",
+                "text": "The call has more arguments than its description lists."
+              },
+              {
+                "level": "warn",
+                "text": "This is an admin action on the realm."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Set g1other paused=no until soon, cap -0.0015, note x\n   Realm             Format test (gno.land/r/test/formats)\n   Function          Configure\n   Who               g1other\n   Paused            no\n   Until             soon\n   Cap               -0.0015\n   Note              x\n   Extra argument 6  extra1\n   Extra argument 7  extra2\n   [!] The call has more arguments than its description lists.\n   [!] The call has more arguments than its description lists.\n   [!] This is an admin action on the realm.\n   [i] This description was generated, not reviewed.\n",
+      "max_level": "warn"
+    },
+    {
+      "name": "edge_burn_and_approve_fewer_args",
+      "input": "{\"msgs\":[{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Burn\",\"args\":[\"5\"]},{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Approve\",\"args\":[\"g1x\",\"9223372036854775807\"]},{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Approve\",\"args\":[\"g1x\"]}],\"chain_id\":\"onyx-1\",\"fee\":{\"amount\":[{\"amount\":\"1000\",\"denom\":\"ugnot\"},{\"amount\":\"5\",\"denom\":\"foo\"}],\"gas\":\"100000\"}}",
+      "preview": {
+        "chain_id": "onyx-1",
+        "fee": "0.001 GNOT, 5 foo",
+        "gas_limit": "100000",
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Burn 0.05 TST",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Burn"
+              },
+              {
+                "label": "Amount",
+                "value": "0.05 TST"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This cannot be undone."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              }
+            ]
+          },
+          {
+            "type": "/vm.m_call",
+            "title": "Approve g1x and unlimited TST",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Approve"
+              },
+              {
+                "label": "Spender",
+                "value": "g1x"
+              },
+              {
+                "label": "Allowance",
+                "value": "unlimited TST"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "danger",
+                "text": "Unlimited approval: the spender could take all of this token you ever hold."
+              },
+              {
+                "level": "warn",
+                "text": "This gives another address the right to move your tokens."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              }
+            ]
+          },
+          {
+            "type": "/vm.m_call",
+            "title": "Approve g1x and {amount}",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Approve"
+              },
+              {
+                "label": "Spender",
+                "value": "g1x"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This gives another address the right to move your tokens."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "level": "info",
+            "text": "This transaction does 3 things at once; all of them happen or none do."
+          }
+        ]
+      },
+      "text": "1. Burn 0.05 TST\n   Realm     Format test (gno.land/r/test/formats)\n   Function  Burn\n   Amount    0.05 TST\n   [!] This cannot be undone.\n   [i] This description was generated, not reviewed.\n\n2. Approve g1x and unlimited TST\n   Realm      Format test (gno.land/r/test/formats)\n   Function   Approve\n   Spender    g1x\n   Allowance  unlimited TST\n   [!!] Unlimited approval: the spender could take all of this token you ever hold.\n   [!] This gives another address the right to move your tokens.\n   [i] This description was generated, not reviewed.\n\n3. Approve g1x and {amount}\n   Realm     Format test (gno.land/r/test/formats)\n   Function  Approve\n   Spender   g1x\n   [!] This gives another address the right to move your tokens.\n   [i] This description was generated, not reviewed.\n\nNetwork   onyx-1\nMax fee   0.001 GNOT, 5 foo (gas limit 100000)\n[i] This transaction does 3 things at once; all of them happen or none do.\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "edge_unknown_function_number_args",
+      "input": "{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/demo/defi/foo20\",\"func\":\"Mint\",\"args\":[12, 1.5, true, null, {\"b\":1,\"a\":\"\u003cx\u003e\"}],\"send\":\"0ugnot\"}",
+      "preview": {
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Create 0.0002 FOO new FOO for 12",
+            "realm": "gno.land/r/demo/defi/foo20",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Foo token (gno.land/r/demo/defi/foo20)"
+              },
+              {
+                "label": "Function",
+                "value": "Mint"
+              },
+              {
+                "label": "Recipient",
+                "value": "12"
+              },
+              {
+                "label": "Amount",
+                "value": "0.0002 FOO"
+              },
+              {
+                "label": "Extra argument 3",
+                "value": "true"
+              },
+              {
+                "label": "Extra argument 4",
+                "value": ""
+              },
+              {
+                "label": "Extra argument 5",
+                "value": "{\"a\":\"\\u003cx\\u003e\",\"b\":1}"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "The call has more arguments than its description lists."
+              },
+              {
+                "level": "warn",
+                "text": "The call has more arguments than its description lists."
+              },
+              {
+                "level": "warn",
+                "text": "The call has more arguments than its description lists."
+              },
+              {
+                "level": "warn",
+                "text": "This is an admin action on the realm."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Create 0.0002 FOO new FOO for 12  [described]\n   Realm             Foo token (gno.land/r/demo/defi/foo20)\n   Function          Mint\n   Recipient         12\n   Amount            0.0002 FOO\n   Extra argument 3  true\n   Extra argument 4  \n   Extra argument 5  {\"a\":\"\\u003cx\\u003e\",\"b\":1}\n   [!] The call has more arguments than its description lists.\n   [!] The call has more arguments than its description lists.\n   [!] The call has more arguments than its description lists.\n   [!] This is an admin action on the realm.\n",
+      "max_level": "warn"
+    },
+    {
+      "name": "edge_addpkg_and_revokes",
+      "input": "{\"msg\":[{\"@type\":\"/vm.m_addpkg\",\"creator\":\"g1me\",\"package\":{\"path\":\"gno.land/p/me/lib\",\"files\":[{\"name\":\"lib.gno\",\"body\":\"package lib\"},{\"name\":\"gnomod.toml\",\"body\":\"x\"}]},\"send\":\"1ugnot\",\"max_deposit\":\"25000000ugnot\"},{\"@type\":\"/vm.m_addpkg\",\"creator\":\"g1me\",\"package\":{\"path\":\"gno.land/r/me/app\",\"files\":[]}},{\"@type\":\"/auth.m_revoke_session\",\"creator\":\"g1me\",\"session_key\":{\"@type\":\"/tm.PubKeyEd25519\",\"value\":\"QUJDREVGR0hJSktMTU5PUFFSU1RVVldY\"}},{\"@type\":\"/auth.m_revoke_all_sessions\",\"creator\":\"g1me\"}]}",
+      "preview": {
+        "actions": [
+          {
+            "type": "/vm.m_addpkg",
+            "title": "Deploy package gno.land/p/me/lib",
+            "realm": "gno.land/p/me/lib",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Path",
+                "value": "gno.land/p/me/lib"
+              },
+              {
+                "label": "Files",
+                "value": "lib.gno, gnomod.toml"
+              },
+              {
+                "label": "Creator",
+                "value": "g1me"
+              },
+              {
+                "label": "Coins sent",
+                "value": "0.000001 GNOT"
+              },
+              {
+                "label": "Storage deposit up to",
+                "value": "25 GNOT"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Deployed code is permanent and public."
+              }
+            ]
+          },
+          {
+            "type": "/vm.m_addpkg",
+            "title": "Deploy realm gno.land/r/me/app",
+            "realm": "gno.land/r/me/app",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Path",
+                "value": "gno.land/r/me/app"
+              },
+              {
+                "label": "Files",
+                "value": ""
+              },
+              {
+                "label": "Creator",
+                "value": "g1me"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Deployed code is permanent and public."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_revoke_session",
+            "title": "Revoke one session key",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": "QUJDREVG…RVVldY"
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_revoke_all_sessions",
+            "title": "Revoke all your session keys",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "level": "info",
+            "text": "This transaction does 4 things at once; all of them happen or none do."
+          }
+        ]
+      },
+      "text": "1. Deploy package gno.land/p/me/lib  [described]\n   Path                   gno.land/p/me/lib\n   Files                  lib.gno, gnomod.toml\n   Creator                g1me\n   Coins sent             0.000001 GNOT\n   Storage deposit up to  25 GNOT\n   [i] Deployed code is permanent and public.\n\n2. Deploy realm gno.land/r/me/app  [described]\n   Path     gno.land/r/me/app\n   Files    \n   Creator  g1me\n   [i] Deployed code is permanent and public.\n\n3. Revoke one session key  [described]\n   Account      g1me\n   Session key  QUJDREVG…RVVldY\n\n4. Revoke all your session keys  [described]\n   Account  g1me\n\n[i] This transaction does 4 things at once; all of them happen or none do.\n",
+      "max_level": "info"
+    },
+    {
+      "name": "edge_sessions",
+      "input": "[{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"session_key\":\"short\",\"expires_at\":\"0\",\"allow_paths\":[\"*\",\"vm/run\",\"vm/exec\",\"bank/send\",\"bank/multisend\",\"weird/path\"],\"spend_limit\":\"\",\"spend_period\":\"0\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"session_key\":{\"value\":\"0123456789abcdef\"},\"expires_at\":\"later\",\"allow_paths\":[],\"spend_limit\":\"5ugnot\",\"spend_period\":\"0\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"1797465600\",\"spend_limit\":\"5ugnot\",\"spend_period\":\"7200\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"spend_limit\":\"0ugnot,0foo\",\"spend_period\":\"90\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"spend_limit\":\"1foo\",\"spend_period\":\"120\"}]",
+      "preview": {
+        "actions": [
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": "short"
+              },
+              {
+                "label": "Expires",
+                "value": "never (until you revoke it)"
+              },
+              {
+                "label": "Allowed",
+                "value": "everything"
+              },
+              {
+                "label": "Allowed",
+                "value": "running custom scripts"
+              },
+              {
+                "label": "Allowed",
+                "value": "calls to any realm"
+              },
+              {
+                "label": "Allowed",
+                "value": "sending coins"
+              },
+              {
+                "label": "Allowed",
+                "value": "sending coins to many addresses"
+              },
+              {
+                "label": "Allowed",
+                "value": "weird/path (unrecognised)"
+              },
+              {
+                "label": "Spending",
+                "value": "none (it cannot spend coins, including fees)"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This session never expires."
+              },
+              {
+                "level": "danger",
+                "text": "The session can do anything your account can (except manage sessions)."
+              },
+              {
+                "level": "danger",
+                "text": "The session can run arbitrary code as you."
+              },
+              {
+                "level": "warn",
+                "text": "The session can call any realm as you."
+              },
+              {
+                "level": "info",
+                "text": "With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": "0123456789abcdef"
+              },
+              {
+                "label": "Expires",
+                "value": "later"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000005 GNOT in total"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "2026-12-17 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000005 GNOT every 2 hours"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "never (until you revoke it)"
+              },
+              {
+                "label": "Spending",
+                "value": "none (it cannot spend coins, including fees)"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This session never expires."
+              },
+              {
+                "level": "info",
+                "text": "With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "never (until you revoke it)"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 1 foo every 2 minutes"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This session never expires."
+              },
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "level": "info",
+            "text": "This transaction does 5 things at once; all of them happen or none do."
+          }
+        ]
+      },
+      "text": "1. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  short\n   Expires      never (until you revoke it)\n   Allowed      everything\n   Allowed      running custom scripts\n   Allowed      calls to any realm\n   Allowed      sending coins\n   Allowed      sending coins to many addresses\n   Allowed      weird/path (unrecognised)\n   Spending     none (it cannot spend coins, including fees)\n   [!] This session never expires.\n   [!!] The session can do anything your account can (except manage sessions).\n   [!!] The session can run arbitrary code as you.\n   [!] The session can call any realm as you.\n   [i] With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees.\n\n2. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  0123456789abcdef\n   Expires      later\n   Spending     up to 0.000005 GNOT in total\n   [i] Network fees paid by the session count against its spending limit.\n\n3. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      2026-12-17 00:00 UTC\n   Spending     up to 0.000005 GNOT every 2 hours\n   [i] Network fees paid by the session count against its spending limit.\n\n4. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      never (until you revoke it)\n   Spending     none (it cannot spend coins, including fees)\n   [!] This session never expires.\n   [i] With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees.\n\n5. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      never (until you revoke it)\n   Spending     up to 1 foo every 2 minutes\n   [!] This session never expires.\n   [i] Network fees paid by the session count against its spending limit.\n\n[i] This transaction does 5 things at once; all of them happen or none do.\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "edge_go_integer_scan",
+      "input": "[{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"0x10\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"0x10\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"010\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"010\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"08\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"08\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"1_000\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"1_000\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"1__0\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"1__0\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\" 42abc\",\"spend_limit\":\"1ugnot\",\"spend_period\":\" 42abc\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"+3600\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"+3600\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"-60\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"-60\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"-0x3c\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"-0x3c\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"0b101\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"0b101\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"0o17\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"0o17\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"0x\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"0x\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"-\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"-\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"99999999999999999999\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"99999999999999999999\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"9223372036854775807\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"9223372036854775807\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"-62135596800\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"-62135596800\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"-62135596801\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"-62135596801\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"253402300800\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"253402300800\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"abc\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"abc\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"1797465600.5\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"1797465600.5\"},{\"@type\":\"/auth.m_create_session\",\"creator\":\"g1me\",\"expires_at\":\"1e3\",\"spend_limit\":\"1ugnot\",\"spend_period\":\"1e3\"},{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/test/formats\",\"func\":\"Configure\",\"args\":[\"g1x\",\"yes\",\"0x10\",\"+1_000000\",\"n\"]},{\"@type\":\"/vm.m_call\",\"pkg_path\":\"gno.land/r/demo/defi/foo20\",\"func\":\"Nope\",\"args\":[2.5,3.5,-0.4,1e21,-0,0.5,{\"b\":[1,true],\"a\":\"x\"}]}]",
+      "preview": {
+        "actions": [
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 16 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 8 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:16 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 1000 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1__0"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 42 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 01:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 1 hour"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1969-12-31 23:59 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every -1 minutes"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1969-12-31 23:59 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every -1 minutes"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 5 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 15 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "0x"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "-"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "99999999999999999999"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "292277026596-12-04 15:30 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 9223372036854775807 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "0001-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every -719162 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "0000-12-31 23:59 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every -62135596801 seconds"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "10000-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 2932897 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "abc"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 0 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "2026-12-17 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 20804 days"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/auth.m_create_session",
+            "title": "Give a session key permission to act for you",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Account",
+                "value": "g1me"
+              },
+              {
+                "label": "Session key",
+                "value": ""
+              },
+              {
+                "label": "Expires",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Spending",
+                "value": "up to 0.000001 GNOT every 1 second"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "info",
+                "text": "Network fees paid by the session count against its spending limit."
+              }
+            ]
+          },
+          {
+            "type": "/vm.m_call",
+            "title": "Set g1x paused=no until 1970-01-01 00:00 UTC, cap +1_000000, note n",
+            "realm": "gno.land/r/test/formats",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Format test (gno.land/r/test/formats)"
+              },
+              {
+                "label": "Function",
+                "value": "Configure"
+              },
+              {
+                "label": "Who",
+                "value": "g1x"
+              },
+              {
+                "label": "Paused",
+                "value": "no"
+              },
+              {
+                "label": "Until",
+                "value": "1970-01-01 00:00 UTC"
+              },
+              {
+                "label": "Cap",
+                "value": "+1_000000"
+              },
+              {
+                "label": "Note",
+                "value": "n"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "This is an admin action on the realm."
+              },
+              {
+                "level": "info",
+                "text": "This description was generated, not reviewed."
+              }
+            ]
+          },
+          {
+            "type": "/vm.m_call",
+            "title": "Call Nope on gno.land/r/demo/defi/foo20",
+            "realm": "gno.land/r/demo/defi/foo20",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "gno.land/r/demo/defi/foo20"
+              },
+              {
+                "label": "Function",
+                "value": "Nope"
+              },
+              {
+                "label": "Argument 1",
+                "value": "2"
+              },
+              {
+                "label": "Argument 2",
+                "value": "4"
+              },
+              {
+                "label": "Argument 3",
+                "value": "-0"
+              },
+              {
+                "label": "Argument 4",
+                "value": "1000000000000000000000"
+              },
+              {
+                "label": "Argument 5",
+                "value": "-0"
+              },
+              {
+                "label": "Argument 6",
+                "value": "0"
+              },
+              {
+                "label": "Argument 7",
+                "value": "{\"a\":\"x\",\"b\":[1,true]}"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "warn",
+                "text": "No description for this realm: the arguments are shown raw. Check the realm path carefully."
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "level": "info",
+            "text": "This transaction does 23 things at once; all of them happen or none do."
+          }
+        ]
+      },
+      "text": "1. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 16 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n2. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 8 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n3. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n4. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:16 UTC\n   Spending     up to 0.000001 GNOT every 1000 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n5. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1__0\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n6. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 42 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n7. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 01:00 UTC\n   Spending     up to 0.000001 GNOT every 1 hour\n   [i] Network fees paid by the session count against its spending limit.\n\n8. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1969-12-31 23:59 UTC\n   Spending     up to 0.000001 GNOT every -1 minutes\n   [i] Network fees paid by the session count against its spending limit.\n\n9. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1969-12-31 23:59 UTC\n   Spending     up to 0.000001 GNOT every -1 minutes\n   [i] Network fees paid by the session count against its spending limit.\n\n10. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 5 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n11. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 15 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n12. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      0x\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n13. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      -\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n14. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      99999999999999999999\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n15. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      292277026596-12-04 15:30 UTC\n   Spending     up to 0.000001 GNOT every 9223372036854775807 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n16. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      0001-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every -719162 days\n   [i] Network fees paid by the session count against its spending limit.\n\n17. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      0000-12-31 23:59 UTC\n   Spending     up to 0.000001 GNOT every -62135596801 seconds\n   [i] Network fees paid by the session count against its spending limit.\n\n18. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      10000-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 2932897 days\n   [i] Network fees paid by the session count against its spending limit.\n\n19. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      abc\n   Spending     up to 0.000001 GNOT every 0 days\n   [i] Network fees paid by the session count against its spending limit.\n\n20. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      2026-12-17 00:00 UTC\n   Spending     up to 0.000001 GNOT every 20804 days\n   [i] Network fees paid by the session count against its spending limit.\n\n21. Give a session key permission to act for you  [described]\n   Account      g1me\n   Session key  \n   Expires      1970-01-01 00:00 UTC\n   Spending     up to 0.000001 GNOT every 1 second\n   [i] Network fees paid by the session count against its spending limit.\n\n22. Set g1x paused=no until 1970-01-01 00:00 UTC, cap +1_000000, note n\n   Realm     Format test (gno.land/r/test/formats)\n   Function  Configure\n   Who       g1x\n   Paused    no\n   Until     1970-01-01 00:00 UTC\n   Cap       +1_000000\n   Note      n\n   [!] This is an admin action on the realm.\n   [i] This description was generated, not reviewed.\n\n23. Call Nope on gno.land/r/demo/defi/foo20\n   Realm       gno.land/r/demo/defi/foo20\n   Function    Nope\n   Argument 1  2\n   Argument 2  4\n   Argument 3  -0\n   Argument 4  1000000000000000000000\n   Argument 5  -0\n   Argument 6  0\n   Argument 7  {\"a\":\"x\",\"b\":[1,true]}\n   [!] No description for this realm: the arguments are shown raw. Check the realm path carefully.\n\n[i] This transaction does 23 things at once; all of them happen or none do.\n",
+      "max_level": "warn"
+    },
+    {
+      "name": "edge_run_with_max_send",
+      "input": "{\"@type\":\"/vm.m_run\",\"caller\":\"g1me\",\"send\":\"7ugnot\",\"max_send\":\"1000000ugnot\",\"package\":{\"files\":[{\"name\":\"main.gno\",\"body\":\"héllo\"}]}}",
+      "preview": {
+        "actions": [
+          {
+            "type": "/vm.m_run",
+            "title": "Run a custom script as you",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Files",
+                "value": "main.gno"
+              },
+              {
+                "label": "Code size",
+                "value": "6 bytes"
+              },
+              {
+                "label": "Signer",
+                "value": "g1me"
+              },
+              {
+                "label": "Can move coins out of your account",
+                "value": "up to 1 GNOT"
+              },
+              {
+                "label": "Coins sent",
+                "value": "0.000007 GNOT"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "danger",
+                "text": "This runs arbitrary code with your identity. It can call any realm as you. Only sign if you trust where the script came from, and read it first."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Run a custom script as you\n   Files                               main.gno\n   Code size                           6 bytes\n   Signer                              g1me\n   Can move coins out of your account  up to 1 GNOT\n   Coins sent                          0.000007 GNOT\n   [!!] This runs arbitrary code with your identity. It can call any realm as you. Only sign if you trust where the script came from, and read it first.\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "edge_unknown_type_long",
+      "input": "{\"@type\":\"/x.m_strange\",\"z\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"a\":\"\u003c\u0026\u003e\"}",
+      "preview": {
+        "actions": [
+          {
+            "type": "/x.m_strange",
+            "title": "Unknown message /x.m_strange",
+            "verified": false,
+            "fields": [
+              {
+                "label": "Raw",
+                "value": "{\"@type\":\"/x.m_strange\",\"a\":\"\\u003c\\u0026\\u003e\",\"z\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+              }
+            ],
+            "warnings": [
+              {
+                "level": "danger",
+                "text": "This wallet does not know this message type. Do not sign unless you know exactly what it does."
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Unknown message /x.m_strange\n   Raw  {\"@type\":\"/x.m_strange\",\"a\":\"\\u003c\\u0026\\u003e\",\"z\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\n   [!!] This wallet does not know this message type. Do not sign unless you know exactly what it does.\n",
+      "max_level": "danger"
+    },
+    {
+      "name": "edge_wallet_style",
+      "input": "[{\"type\":\"/vm.m_call\",\"value\":{\"caller\":\"g1me\",\"pkg_path\":\"gno.land/r/demo/defi/foo20\",\"func\":\"Transfer\",\"args\":[\"g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx\",\"10000\"]}}]",
+      "preview": {
+        "actions": [
+          {
+            "type": "/vm.m_call",
+            "title": "Send 1 FOO to GovDAO T1 multisig (owner) (g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx)",
+            "realm": "gno.land/r/demo/defi/foo20",
+            "verified": true,
+            "fields": [
+              {
+                "label": "Realm",
+                "value": "Foo token (gno.land/r/demo/defi/foo20)"
+              },
+              {
+                "label": "Function",
+                "value": "Transfer"
+              },
+              {
+                "label": "Recipient",
+                "value": "GovDAO T1 multisig (owner) (g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx)"
+              },
+              {
+                "label": "Amount",
+                "value": "1 FOO"
+              },
+              {
+                "label": "Signer",
+                "value": "g1me"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Send 1 FOO to GovDAO T1 multisig (owner) (g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx)  [described]\n   Realm      Foo token (gno.land/r/demo/defi/foo20)\n   Function   Transfer\n   Recipient  GovDAO T1 multisig (owner) (g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx)\n   Amount     1 FOO\n   Signer     g1me\n"
+    },
+    {
+      "name": "edge_coins_odd",
+      "input": "{\"@type\":\"/bank.MsgSend\",\"from_address\":\"g1a\",\"to_address\":\"g1b\",\"amount\":\"12 ugnot\"}",
+      "preview": {
+        "actions": [
+          {
+            "type": "/bank.MsgSend",
+            "title": "Send 12 ugnot to g1b",
+            "verified": true,
+            "fields": [
+              {
+                "label": "From",
+                "value": "g1a"
+              },
+              {
+                "label": "To",
+                "value": "g1b"
+              },
+              {
+                "label": "Amount",
+                "value": "12 ugnot"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Send 12 ugnot to g1b  [described]\n   From    g1a\n   To      g1b\n   Amount  12 ugnot\n"
+    },
+    {
+      "name": "edge_fee_no_gas_fee",
+      "input": "{\"msg\":[{\"@type\":\"/bank.MsgSend\",\"from_address\":\"g1a\",\"to_address\":\"g1b\",\"amount\":\"1ugnot,2500ibc/atom\"}],\"fee\":{\"gas_wanted\":\"10\"},\"chain_id\":7}",
+      "preview": {
+        "chain_id": "7",
+        "gas_limit": "10",
+        "actions": [
+          {
+            "type": "/bank.MsgSend",
+            "title": "Send 0.000001 GNOT, 2500 ibc/atom to g1b",
+            "verified": true,
+            "fields": [
+              {
+                "label": "From",
+                "value": "g1a"
+              },
+              {
+                "label": "To",
+                "value": "g1b"
+              },
+              {
+                "label": "Amount",
+                "value": "0.000001 GNOT, 2500 ibc/atom"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Send 0.000001 GNOT, 2500 ibc/atom to g1b  [described]\n   From    g1a\n   To      g1b\n   Amount  0.000001 GNOT, 2500 ibc/atom\n\nNetwork   7\n"
+    },
+    {
+      "name": "error_not_json",
+      "input": "{nope",
+      "error": "clearsign: not JSON: invalid character 'n' looking for beginning of object key string"
+    },
+    {
+      "name": "error_number",
+      "input": "42",
+      "error": "clearsign: want a JSON object or array"
+    },
+    {
+      "name": "error_no_messages_field",
+      "input": "{\"chain_id\":\"x\"}",
+      "error": "clearsign: no msg, msgs or @type field"
+    },
+    {
+      "name": "error_empty",
+      "input": "{\"msg\":[]}",
+      "error": "clearsign: transaction has no messages"
+    },
+    {
+      "name": "error_msg_not_object",
+      "input": "[\"x\"]",
+      "error": "clearsign: a message is not a JSON object"
+    },
+    {
+      "name": "error_msg_not_array",
+      "input": "{\"msg\":\"x\"}",
+      "error": "clearsign: transaction has no messages"
+    }
+  ],
+  "coins": [
+    {
+      "in": "",
+      "out": "nothing",
+      "empty": true
+    },
+    {
+      "in": "  ",
+      "out": "nothing",
+      "empty": true
+    },
+    {
+      "in": "1500000ugnot",
+      "out": "1.5 GNOT",
+      "empty": false
+    },
+    {
+      "in": "1ugnot,3foo",
+      "out": "0.000001 GNOT, 3 foo",
+      "empty": false
+    },
+    {
+      "in": "0ugnot",
+      "out": "0 GNOT",
+      "empty": true
+    },
+    {
+      "in": "0ugnot,0foo",
+      "out": "0 GNOT, 0 foo",
+      "empty": true
+    },
+    {
+      "in": "00ugnot",
+      "out": "0 GNOT",
+      "empty": true
+    },
+    {
+      "in": "5",
+      "out": "5",
+      "empty": false
+    },
+    {
+      "in": "ugnot",
+      "out": "ugnot",
+      "empty": false
+    },
+    {
+      "in": "1ugnot, 2gno.land/r/x:tok",
+      "out": "0.000001 GNOT, 2 gno.land/r/x:tok",
+      "empty": false
+    },
+    {
+      "in": "1 ugnot",
+      "out": "1 ugnot",
+      "empty": false
+    }
+  ],
+  "comment": "Generated by go run ./scripts/clearsignvector. The TypeScript decoder must reproduce every preview, text and error.",
+  "registry": {
+    "gno.land/r/demo/defi/foo20": {
+      "pkg_path": "gno.land/r/demo/defi/foo20",
+      "name": "Foo token",
+      "verified": true,
+      "addresses": {
+        "g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx": "GovDAO T1 multisig (owner)"
+      },
+      "functions": {
+        "Approve": {
+          "intent": "Allow {spender} to spend {amount} from your wallet",
+          "risk": "approval",
+          "params": [
+            {
+              "name": "spender",
+              "label": "Spender",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Allowance",
+              "format": "amount",
+              "decimals": 4,
+              "symbol": "FOO"
+            }
+          ]
+        },
+        "Burn": {
+          "intent": "Destroy {amount} held by {from}",
+          "risk": "irreversible",
+          "params": [
+            {
+              "name": "from",
+              "label": "Holder",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "amount",
+              "decimals": 4,
+              "symbol": "FOO"
+            }
+          ]
+        },
+        "Faucet": {
+          "intent": "Claim 1,000 free FOO from the faucet",
+          "params": []
+        },
+        "Mint": {
+          "intent": "Create {amount} new FOO for {to}",
+          "risk": "admin",
+          "params": [
+            {
+              "name": "to",
+              "label": "Recipient",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "amount",
+              "decimals": 4,
+              "symbol": "FOO"
+            }
+          ]
+        },
+        "Transfer": {
+          "intent": "Send {amount} to {to}",
+          "params": [
+            {
+              "name": "to",
+              "label": "Recipient",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "amount",
+              "decimals": 4,
+              "symbol": "FOO"
+            }
+          ]
+        },
+        "TransferFrom": {
+          "intent": "Move {amount} from {from} to {to}",
+          "params": [
+            {
+              "name": "from",
+              "label": "From",
+              "format": "address"
+            },
+            {
+              "name": "to",
+              "label": "To",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "amount",
+              "decimals": 4,
+              "symbol": "FOO"
+            }
+          ]
+        }
+      }
+    },
+    "gno.land/r/scribe/tavernbank": {
+      "pkg_path": "gno.land/r/scribe/tavernbank",
+      "name": "tavernbank",
+      "verified": false,
+      "functions": {
+        "AllowPayer": {
+          "intent": "Allow payer: friend {friend}",
+          "params": [
+            {
+              "name": "friend",
+              "label": "Friend",
+              "format": "address"
+            }
+          ]
+        },
+        "Order": {
+          "intent": "Order: item {item}, pennies {pennies}",
+          "params": [
+            {
+              "name": "item",
+              "label": "Item",
+              "format": "raw"
+            },
+            {
+              "name": "pennies",
+              "label": "Pennies",
+              "format": "raw"
+            }
+          ]
+        },
+        "SetMenuOpen": {
+          "intent": "Set menu open: open {open}",
+          "risk": "admin",
+          "params": [
+            {
+              "name": "open",
+              "label": "Open",
+              "format": "bool"
+            }
+          ]
+        },
+        "SettleFor": {
+          "intent": "Settle for: patron {patron}",
+          "risk": "admin",
+          "params": [
+            {
+              "name": "patron",
+              "label": "Patron",
+              "format": "address"
+            }
+          ]
+        }
+      }
+    },
+    "gno.land/r/test/formats": {
+      "pkg_path": "gno.land/r/test/formats",
+      "name": "Format test",
+      "verified": false,
+      "addresses": {
+        "g1treasury": "Treasury"
+      },
+      "functions": {
+        "Approve": {
+          "intent": "Approve {a} and {amount}",
+          "risk": "approval",
+          "params": [
+            {
+              "name": "a",
+              "label": "Spender",
+              "format": "address"
+            },
+            {
+              "name": "amount",
+              "label": "Allowance",
+              "format": "amount",
+              "symbol": "TST"
+            }
+          ]
+        },
+        "Burn": {
+          "intent": "Burn {amount}",
+          "risk": "irreversible",
+          "params": [
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "amount",
+              "decimals": 2,
+              "symbol": "TST"
+            }
+          ]
+        },
+        "Configure": {
+          "intent": "Set {who} paused={paused} until {until}, cap {cap}, note {note}",
+          "risk": "admin",
+          "params": [
+            {
+              "name": "who",
+              "label": "Who",
+              "format": "address"
+            },
+            {
+              "name": "paused",
+              "label": "Paused",
+              "format": "bool"
+            },
+            {
+              "name": "until",
+              "label": "Until",
+              "format": "timestamp"
+            },
+            {
+              "name": "cap",
+              "label": "Cap",
+              "format": "amount",
+              "decimals": 6
+            },
+            {
+              "name": "note",
+              "label": "Note"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "units": [
+    {
+      "raw": "0",
+      "decimals": 0,
+      "out": "0"
+    },
+    {
+      "raw": "1",
+      "decimals": 6,
+      "out": "0.000001"
+    },
+    {
+      "raw": "1000000",
+      "decimals": 6,
+      "out": "1"
+    },
+    {
+      "raw": "1500000",
+      "decimals": 6,
+      "out": "1.5"
+    },
+    {
+      "raw": "123456789012345678901234567890",
+      "decimals": 6,
+      "out": "123,456,789,012,345,678,901,234.56789"
+    },
+    {
+      "raw": "-1500",
+      "decimals": 2,
+      "out": "-15"
+    },
+    {
+      "raw": "-0",
+      "decimals": 3,
+      "out": "0"
+    },
+    {
+      "raw": "+42",
+      "decimals": 0,
+      "out": "42"
+    },
+    {
+      "raw": "999",
+      "decimals": 0,
+      "out": "999"
+    },
+    {
+      "raw": "1000",
+      "decimals": 0,
+      "out": "1,000"
+    },
+    {
+      "raw": "12x",
+      "decimals": 2,
+      "out": "12x"
+    },
+    {
+      "raw": " 77 ",
+      "decimals": 1,
+      "out": "7.7"
+    },
+    {
+      "raw": "",
+      "decimals": 2,
+      "out": ""
+    }
+  ]
+}

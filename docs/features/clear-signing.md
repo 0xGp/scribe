@@ -1,6 +1,6 @@
 # Feature: clear signing
 
-**What the user can do:** pass any Gno transaction (unsigned `std.Tx`, sign document, single message, or list of messages) to `scribe decode` or `clearsign.Decode` and get a plain-language preview with warnings.
+**What the user can do:** pass any Gno transaction (unsigned `std.Tx`, sign document, single message, list of messages, or Adena-style `{type, value}` messages) to `scribe decode`, `clearsign.Decode` (Go) or `decode` (TypeScript, browser) and get a plain-language preview with warnings.
 
 ```bash
 scribe decode tx.json                               # text (built-in + ./registry descriptors)
@@ -26,4 +26,4 @@ Exit status: `0` OK, `1` error, `3` the preview carries a danger warning.
 
 **Descriptors** (`registry/*.json`): see `lib/clearsign/descriptor.go` for the format. `scribe descriptor <realm>` writes a starter with `verified: false`. A person reviews the intent text, sets amount formats (decimals, symbol) and flips `verified` to true.
 
-**Code:** `lib/clearsign`. Tests: `lib/clearsign/decode_test.go`.
+**Code:** `lib/clearsign` (Go), `ts/session-kit/src/clearsign.ts` (TypeScript port). Tests: `lib/clearsign/decode_test.go`; `ts/session-kit/test/clearsign.test.mjs` replays `test/fixtures/clearsign_vector.json` (25 transactions and edge cases written by the Go code: same preview, same text, same warning level). `scripts/check.sh` fails when the vector is stale.
