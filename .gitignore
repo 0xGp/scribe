@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies and build output, if a later project adds them
+node_modules/
+.next/
+.vercel/
+out/
+coverage/
+dist/
+*.log
+.DS_Store
+*.tsbuildinfo
+
+# Large media
+*.mp4
+*.pptx

@@ -1,0 +1,22 @@
+---
+description: Docs, work branch, then merge into dev before production
+alwaysApply: true
+---
+
+# Ship through dev
+
+Every chat in this project follows this path. `main` is production. `dev` is the branch work merges into before a release.
+
+1. Update the docs in the same change: feature doc, test spec, and `docs/reference/file-tracking.md` when files are added or moved.
+2. Commit on a work branch created from the latest `dev`. Never commit on `main`.
+3. Interface work uses `ui/<short-slug>`. Other work uses `feat/`, `fix/`, `docs/`, `chore/`, or `test/`.
+4. Push that branch and open the pull request into `dev`.
+5. Merge into `dev` when the task is done.
+6. Merge `dev` into `main` only when the owner asks to release.
+
+```text
+ui/example-screen  →  dev  →  main
+feat/example       →  dev  →  main
+```
+
+Do not force-push `main` or `dev`. Do not commit `.env`, keys, or seed phrases.
