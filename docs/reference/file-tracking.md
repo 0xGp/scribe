@@ -70,5 +70,7 @@ Update this table when a file is added or moved.
 | `test/features/*.md` | Test specs |
 | `scripts/check.sh` | gofmt, vet, tests |
 | `scripts/build-demo.sh` | Builds the web demo into `_site/` |
-| `app/web-demo/index.html`, `app.js` | Live demo page (GitHub Pages) |
+| `app/site/index.html`, `site.css`, `site.js` | Landing page (GitHub Pages root); the terminal transcripts in `site.js` are recorded real output |
+| `DESIGN.md` | Colours, type, spacing and components of the landing page |
+| `app/web-demo/index.html`, `app.js` | Session-keys demo page (GitHub Pages `/demo/`) |
 | `.github/workflows/ci.yml` | Tests on push; deploys the demo to Pages from `dev` |

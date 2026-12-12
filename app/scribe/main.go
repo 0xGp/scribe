@@ -35,7 +35,7 @@ Explore and read (no key needed)
   scribe decode  <tx.json|->              what a transaction does, in plain words (exit 3 = danger)
 
 Build
-  scribe init                             create scribe.json (network + realms)
+  scribe init [realm...] [--net N]        create scribe.json (network + realms)
   scribe gen     [<realm>] [-o FILE]      typed Go client; no <realm>: every realm in scribe.json
   scribe gen     --check                  CI: fail if a generated client is out of date
   scribe descriptor <realm> [-o FILE]     starter clear-signing descriptor for your realm

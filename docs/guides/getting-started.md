@@ -12,7 +12,7 @@ First five minutes (Onyx is the default network, no flags needed):
 ```bash
 scribe inspect gno.land/r/gnoland/wugnot                  # what can this realm do?
 scribe read gno.land/r/gnoland/wugnot 'TotalSupply()'     # read a value
-scribe init && scribe gen                                 # typed Go clients for your project
+scribe init gno.land/r/demo/foo && scribe gen            # typed Go clients for your project
 scribe decode tx.json                                     # what does this transaction do?
 ```
 

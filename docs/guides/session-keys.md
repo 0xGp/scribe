@@ -115,4 +115,4 @@ Gas (measured on gno v1.8.1): grant about 1.36M (default 2M), revoke about 0.93M
 | Go broadcast (`adapters/gnoclient`) | compiles against gno v1.8.1; live tx NOT VERIFIED |
 | Adena signing the grant | unknown |
 
-Try it in the [live demo](https://0xgp.github.io/scribe/).
+Try it in the [live demo](https://0xgp.github.io/scribe/demo/).

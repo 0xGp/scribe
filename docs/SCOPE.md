@@ -20,6 +20,7 @@ A Gno developer runs one command to get a typed Go client for any realm, a dApp 
 | 10 | Multicall: many read-only queries in one request | `lib/rpc/batch.go`, CLI `scribe read`, browser `read()` in `ts/session-kit/src/read.ts` |
 | 11 | One-page web demo: grant once, then actions without popups | `app/web-demo/` |
 | 12 | Clear signing in the browser: the decoder of item 3 in TypeScript, same output as Go, so a dApp can show the preview before it opens the wallet (added 2026-12-12, owner approved) | `ts/session-kit/src/clearsign.ts` |
+| 13 | Project website: a landing page that shows every feature running, with recorded real output and measured gas (added 2026-12-12, owner request) | `app/site/`, `DESIGN.md` |
 
 ## Out of scope (for the hackathon)
 
