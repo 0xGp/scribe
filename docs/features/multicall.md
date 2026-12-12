@@ -19,4 +19,4 @@ Works directly with the `runtime.Query` values that generated Go clients return.
 
 **Limits:** the node operator sets a maximum batch size; a refused batch is reported as an error for the whole call.
 
-**Code:** `lib/rpc/batch.go`, `app/scribe/session.go` (`runMulticall`). Tests: `lib/rpc/rpc_test.go` (`TestQEvalMany`, fake node). Live testnet: NOT VERIFIED.
+**Code:** `lib/rpc/batch.go`, `app/scribe/session.go` (`runMulticall`). Tests: `lib/rpc/rpc_test.go` (`TestQEvalMany`, fake node). Live testnet: VERIFIED on Onyx 2026-12-12 (three wugnot reads in one batch).

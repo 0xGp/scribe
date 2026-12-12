@@ -13,7 +13,7 @@ scribe gen --src ./realms/tavernbank --package tavern --out internal/tavern/clie
 From a deployed realm:
 
 ```bash
-scribe gen --rpc $SCRIBE_RPC_URL --pkg gno.land/r/demo/defi/foo20 --package foo20 --out internal/foo20/client.go
+scribe gen --rpc $SCRIBE_RPC_URL --pkg gno.land/r/gnoland/wugnot --package wugnot --out internal/wugnot/client.go
 ```
 
 Re-run it when the realm changes. Commit the generated file.

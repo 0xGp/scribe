@@ -38,7 +38,7 @@ go install github.com/0xGp/scribe/app/scribe@latest
 ```bash
 # Interface of a realm, as JSON
 scribe abi --src ./blockchain/realms/tavernbank
-scribe abi --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/demo/defi/foo20
+scribe abi --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/gnoland/wugnot
 
 # Typed Go client
 scribe gen --src ./test/fixtures/foo20 --package foo20 --out foo20/client.go

@@ -18,9 +18,10 @@ type Client struct {
 	HTTP *http.Client
 }
 
-// New returns a client with a 15-second timeout.
+// New returns a client with a 30-second timeout. Public testnet nodes
+// sometimes take over 15 seconds to answer; set HTTP to change it.
 func New(url string) *Client {
-	return &Client{URL: url, HTTP: &http.Client{Timeout: 15 * time.Second}}
+	return &Client{URL: url, HTTP: &http.Client{Timeout: 30 * time.Second}}
 }
 
 type rpcResp struct {

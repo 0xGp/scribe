@@ -56,6 +56,53 @@ func TestFromQFuncs(t *testing.T) {
 	}
 }
 
+// A live node (Onyx, gno v1.8) spells the builtin realm type out as its
+// sealed interface, not ".uverse.realm". Crossing functions must still be
+// recognized, or every write function of a live realm is skipped.
+func TestFromQFuncsLiveRealmType(t *testing.T) {
+	b, err := os.ReadFile("../../test/fixtures/qfuncs_wugnot_onyx.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := FromQFuncs("gno.land/r/gnoland/wugnot", b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Transfer", "Approve", "TransferFrom", "Deposit", "Withdraw"} {
+		f, ok := r.Func(name)
+		if !ok || !f.Crossing {
+			t.Fatalf("%s: want crossing, got %+v", name, f)
+		}
+		if ok, typ := f.Supported(); !ok {
+			t.Fatalf("%s: unsupported param %s", name, typ)
+		}
+	}
+	tr, _ := r.Func("Transfer")
+	if len(tr.Params) != 2 {
+		t.Fatalf("Transfer params without cur: %+v", tr.Params)
+	}
+	if bal, _ := r.Func("BalanceOf"); bal.Crossing {
+		t.Fatal("BalanceOf is a query")
+	}
+}
+
+func TestIsRealmType(t *testing.T) {
+	yes := []string{"realm", ".uverse.realm",
+		"interface {.seal func(); Address func() .uverse.address; Previous func() .uverse.realm; String func() string}"}
+	no := []string{"string", "interface {}", "interface {String func() string}",
+		"interface {Previous func() .uverse.realm}"} // no .seal: user code can't declare it
+	for _, s := range yes {
+		if !IsRealmType(s) {
+			t.Errorf("want realm: %q", s)
+		}
+	}
+	for _, s := range no {
+		if IsRealmType(s) {
+			t.Errorf("not realm: %q", s)
+		}
+	}
+}
+
 func TestMapType(t *testing.T) {
 	for _, ok := range []string{"bool", "string", "address", "int", "int8", "uint32", "float64", "[]byte", "[32]byte"} {
 		if _, err := MapType(ok); err != nil {
