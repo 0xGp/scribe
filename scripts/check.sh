@@ -9,6 +9,15 @@ if [ -n "$unformatted" ]; then
 fi
 go vet ./...
 go test ./...
+# The TS kit is tested against vectors the Go code writes: fail if one is stale.
+for gen in sessionvector:session_vector clearsignvector:clearsign_vector; do
+  f="test/fixtures/${gen#*:}.json"
+  before=$(cat "$f")
+  go run "./scripts/${gen%%:*}" 2>/dev/null
+  if [ "$before" != "$(cat "$f")" ]; then
+    echo "$f was stale (Go output changed); it is now regenerated: review and commit it"; exit 1
+  fi
+done
 if command -v node >/dev/null; then
   (cd ts/session-kit && { [ -d node_modules ] || npm install --no-audit --no-fund --silent; } && npm test --silent)
 else

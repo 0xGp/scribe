@@ -21,7 +21,7 @@ go run ./app/scribe gen --src test/fixtures/foo20 --package foo20client --out ex
 ```
 
 Regenerate `examples/*/client.go` whenever `lib/codegen` changes.
-Regenerate `test/fixtures/session_vector.json` (`go run ./scripts/sessionvector`) whenever `lib/session` changes; the TS kit must still match it.
+Regenerate `test/fixtures/session_vector.json` (`go run ./scripts/sessionvector`) whenever `lib/session` changes; the TS kit must still match it. Likewise `test/fixtures/clearsign_vector.json` (`go run ./scripts/clearsignvector`) whenever `lib/clearsign` changes: `ts/session-kit/src/clearsign.ts` must make the same change. `scripts/check.sh` fails on a stale vector.
 
 ## Rules
 

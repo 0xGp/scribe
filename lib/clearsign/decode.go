@@ -80,7 +80,8 @@ func (p Preview) MaxLevel() Level {
 //
 // Input: amino JSON in any of these shapes: a std.Tx ({"msg": [...]}), a
 // sign document ({"chain_id", "msgs": [...]}), a single message
-// ({"@type": ...}) or a list of messages. reg may be nil.
+// ({"@type": ...}) or a list of messages. Messages may also be wallet-style
+// ({"type": "/vm.m_call", "value": {...}}, as Adena takes them). reg may be nil.
 // Errors: the input is not JSON or has none of these shapes.
 func Decode(data []byte, reg Registry) (Preview, error) {
 	var raw any
@@ -98,7 +99,7 @@ func Decode(data []byte, reg Registry) (Preview, error) {
 			msgs, _ = v["msg"].([]any)
 		case v["msgs"] != nil:
 			msgs, _ = v["msgs"].([]any)
-		case v["@type"] != nil:
+		case v["@type"] != nil, isTyped(v):
 			msgs = []any{v}
 		default:
 			return Preview{}, errors.New("clearsign: no msg, msgs or @type field")
@@ -117,12 +118,34 @@ func Decode(data []byte, reg Registry) (Preview, error) {
 		if !ok {
 			return Preview{}, errors.New("clearsign: a message is not a JSON object")
 		}
-		p.Actions = append(p.Actions, decodeMsg(mm, reg))
+		p.Actions = append(p.Actions, decodeMsg(unwrapTyped(mm), reg))
 	}
 	if len(p.Actions) > 1 {
 		p.Warnings = append(p.Warnings, Warning{Info, fmt.Sprintf("This transaction does %d things at once; all of them happen or none do.", len(p.Actions))})
 	}
 	return p, nil
+}
+
+// isTyped reports whether m is a wallet-style message, {"type": "/vm.m_call",
+// "value": {...}}, the shape Adena's DoContract takes.
+func isTyped(m map[string]any) bool {
+	_, isMap := m["value"].(map[string]any)
+	return m["@type"] == nil && str(m["type"]) != "" && isMap
+}
+
+// unwrapTyped turns a wallet-style message into amino JSON ({"@type": ...,
+// fields...}); other messages are returned unchanged.
+func unwrapTyped(m map[string]any) map[string]any {
+	if !isTyped(m) {
+		return m
+	}
+	out := map[string]any{"@type": m["type"]}
+	for k, v := range m["value"].(map[string]any) {
+		if k != "@type" {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 func decodeMsg(m map[string]any, reg Registry) Action {

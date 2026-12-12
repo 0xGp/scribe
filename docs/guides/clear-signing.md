@@ -25,7 +25,30 @@ Exit code `3` means the preview carries a **danger** warning. Use it to stop aut
 scribe decode tx.json || { echo "refusing to sign"; exit 1; }
 ```
 
-Accepted input: an unsigned `std.Tx` (`{"msg": [...]}`), a sign document (`{"chain_id", "msgs": [...]}`), one message, or a list of messages.
+Accepted input: an unsigned `std.Tx` (`{"msg": [...]}`), a sign document (`{"chain_id", "msgs": [...]}`), one message, a list of messages, or wallet-style messages (`{"type": "/vm.m_call", "value": {...}}`, the shape Adena's `DoContract` takes).
+
+## In a web dApp (TypeScript)
+
+Show the preview in your page **before** you open the wallet. Same decoder, same words as the CLI and Go (both are tested against `test/fixtures/clearsign_vector.json`); no dependencies.
+
+```ts
+import { decode, previewText, maxLevel, registryOf } from "scribe-session-kit";
+
+// your realm's descriptor: write it with `scribe descriptor`, serve it as JSON
+const registry = registryOf(await (await fetch("/registry/tavernbank.json")).json());
+
+const messages = [{ type: "/vm.m_call", value: { caller: addr, send: "", pkg_path: "gno.land/r/me/tavernbank", func: "Order", args: ["ale", "450"] } }];
+const p = decode(messages, registry);
+
+p.actions[0].title;        // "Order: item ale, pennies 450"
+p.actions[0].fields;       // [{ label, value }, ...] for your own UI
+p.actions[0].warnings;     // [{ level: "info" | "warn" | "danger", text }]
+if (maxLevel(p) === "danger" && !confirm(previewText(p))) return;
+
+await window.adena.DoContract({ messages, gasFee, gasWanted });   // the very same messages
+```
+
+`decode` also takes a JSON string, a `std.Tx` or a sign document. Field names follow `scribe decode --json`, so a server can send a preview to the page unchanged. The web demo uses it for the grant and every order.
 
 ## From Go (wallets, backends, bots)
 

@@ -29,6 +29,10 @@ Update this table when a file is added or moved.
 | `lib/session/key.go`, `bech32.go`, `grant.go`, `sign.go`, `account.go` | Session kit (Go) |
 | `lib/session/fee.go` | Network fee from gas price (chain minimum + margin) |
 | `ts/session-kit/src/fee.ts` | Same fee rule for the TS kit (`feeFor`) |
+| `ts/session-kit/src/clearsign.ts` | Clear-signing decoder in TypeScript (port of `lib/clearsign`): `decode`, `previewText`, `maxLevel`, `registryOf`, coin formatting |
+| `ts/session-kit/test/clearsign.test.mjs` | Replays `clearsign_vector.json`: TS output must equal Go's |
+| `scripts/clearsignvector/main.go` | Writes `test/fixtures/clearsign_vector.json` from the Go decoder (fixtures + edge cases) |
+| `test/fixtures/clearsign_vector.json` | Go previews, texts and levels the TS decoder must reproduce |
 | `ts/session-kit/src/read.ts` | Browser/Node `read` (batched qeval) and `inspect` (qfuncs), plain fetch, network names |
 | `ts/session-kit/test/read.test.mjs` | read/inspect tests against a fake node (live wugnot qfuncs answer) |
 | `lib/rpc/batch.go` | Multicall, session account and gas price queries |

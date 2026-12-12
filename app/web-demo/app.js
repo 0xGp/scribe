@@ -1,6 +1,11 @@
 // Demo page logic. Uses the session kit compiled into ./kit/ by the
 // GitHub Pages workflow (or `scripts/build-demo.sh` locally).
-import { SessionKey, buildGrant, allowPaths, guardedSign, isAddress, feeFor } from "./kit/index.js";
+import { SessionKey, buildGrant, allowPaths, guardedSign, isAddress, feeFor, decode, registryOf } from "./kit/index.js";
+
+// Clear-signing descriptors (registry/*.json), served next to the page. A
+// realm without one is still shown, raw, with a warning.
+let registry = {};
+fetch("./registry/tavernbank.json").then((r) => r.json()).then((d) => { registry = registryOf(d); }).catch(() => {});
 
 // Network fees: the chain minimum plus 100% (see feeFor), never a flat 1 GNOT.
 const GRANT_GAS = 1_000_000;
@@ -53,7 +58,7 @@ $("makeGrant").onclick = async () => {
     };
     key = await SessionKey.generate(false); // private key cannot leave the browser
     grant = buildGrant(creator, key, policy);
-    out.innerHTML = renderGrant(grant, key);
+    out.innerHTML = renderGrant(grant);
     $("signGrant").disabled = false;
     $("copyGrant").disabled = false;
     $("order").disabled = false;
@@ -63,31 +68,25 @@ $("makeGrant").onclick = async () => {
   }
 };
 
-// The same plain-language view the Go decoder prints (lib/clearsign).
-function renderGrant(g, k) {
-  const ugnot = (s) => {
-    const m = /^(\d+)ugnot$/.exec(s || "");
-    return m ? `${Number(m[1]) / 1e6} GNOT` : s;
-  };
-  const hours = (s) => {
-    const h = Number(s) / 3600;
-    return h % 24 === 0 ? `${h / 24} day${h === 24 ? "" : "s"}` : `${h} hours`;
-  };
-  const rows = [
-    ["Account", g.creator],
-    ["Session key", k.address],
-    ["Expires", new Date(Number(g.expires_at) * 1000).toUTCString()],
-    ...g.allow_paths.map((p) => ["Allowed", p.startsWith("vm/exec:") ? `calls to ${p.slice(8)} (and realms under it)` : p]),
-    ["Spending", g.spend_limit
-      ? `up to ${ugnot(g.spend_limit)}${g.spend_period ? " every " + hours(g.spend_period) : " in total"}`
-      : "none (it cannot pay fees, so it cannot send transactions)"],
-  ];
-  return `<div class="preview">
-    <div class="title">Give a session key permission to act for you</div>
-    <dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${escapeHTML(b)}</dd>`).join("")}</dl>
-    <div class="note info">Network fees paid by the session count against its spending limit.</div>
-  </div>
-  <details><summary>Grant message (amino JSON)</summary><pre>${escapeHTML(JSON.stringify(g, null, 2))}</pre></details>`;
+// Clear signing: decode() is the TypeScript port of the Go decoder
+// (lib/clearsign), so this is word for word what `scribe decode` prints.
+function renderGrant(g) {
+  const tx = { msg: [g], fee: { gas_wanted: String(GRANT_GAS), gas_fee: feeFor(GRANT_GAS) }, memo: "" };
+  return renderPreview(decode(tx, registry)) +
+    `<details><summary>Grant message (amino JSON)</summary><pre>${escapeHTML(JSON.stringify(g, null, 2))}</pre></details>`;
+}
+
+const LEVEL_CLASS = { info: "info", warn: "warn", danger: "bad" };
+
+function renderPreview(p) {
+  const warn = (w) => `<div class="note ${LEVEL_CLASS[w.level]}">${w.level === "info" ? "" : "⚠ "}${escapeHTML(w.text)}</div>`;
+  const actions = p.actions.map((a) => `<div class="preview">
+    <div class="title">${escapeHTML(a.title)}${a.verified ? ' <span class="tag">described</span>' : ""}</div>
+    <dl>${a.fields.map((f) => `<dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd>`).join("")}</dl>
+    ${(a.warnings ?? []).map(warn).join("")}
+  </div>`).join("");
+  const fee = p.fee ? `<div class="note info">Max fee ${escapeHTML(p.fee)}${p.gas_limit ? ` (gas limit ${escapeHTML(p.gas_limit)})` : ""}</div>` : "";
+  return actions + fee + (p.warnings ?? []).map(warn).join("");
 }
 
 // 3. Sign the grant
@@ -121,14 +120,15 @@ $("signGrant").onclick = async () => {
 async function sessionSign(pkgPath, func, args) {
   const msg = { "@type": "/vm.m_call", caller: grant.creator, send: "", max_deposit: "", pkg_path: pkgPath, func, args };
   const doc = { chainId: CHAIN_ID, accountNumber: 0, sequence: orders, gasWanted: ORDER_GAS, gasFee: feeFor(ORDER_GAS), msgs: [msg], memo: "" };
-  return guardedSign(key, allowPaths(policy), doc);
+  const sig = await guardedSign(key, allowPaths(policy), doc);
+  return { ...sig, what: decode([msg], registry).actions[0].title };
 }
 
 $("order").onclick = async () => {
   try {
     const sig = await sessionSign(policy.realms[0], "Order", ["ale", "450"]);
     orders++;
-    log("ok", `Order #${orders}: signed by the session key, no popup. Signature ${sig.signature.slice(0, 18)}…`);
+    log("ok", `Order #${orders}: “${sig.what}”, signed by the session key, no popup. Signature ${sig.signature.slice(0, 18)}…`);
   } catch (e) {
     log("bad", e.message);
   }

@@ -5,6 +5,7 @@
 - [x] Realm interface from source and from `vm/qfuncs`
 - [x] Typed Go client generator (calls + queries, skipped-function report)
 - [x] Clear-signing decoder for call, send, addpkg, run, sessions
+- [x] The same decoder in TypeScript for web dApps (`decode` in the session kit), same output as Go
 - [x] Descriptors + starter-descriptor generator; curated foo20 descriptor
 - [x] CLI with exit code 3 on danger
 - [x] Checked against the live testnet: `scribe abi --rpc`, `scribe gen --rpc`, `scribe multicall` (Onyx)

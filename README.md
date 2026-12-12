@@ -69,6 +69,10 @@ import { read, inspect } from "scribe-session-kit";
 const realm = await inspect("gno.land/r/gnoland/wugnot");          // realm.calls, realm.queries
 const [supply, mine] = await read("gno.land/r/gnoland/wugnot", ["TotalSupply()", `BalanceOf("${addr}")`]);
 // supply.value === "(2866652509 int64)"; a failed read has .error instead
+
+import { decode, maxLevel } from "scribe-session-kit";
+const preview = decode(adenaMessages, registry);     // same words as `scribe decode`
+preview.actions[0].title;                            // "Send 1,000 FOO to g1…"; show it before the wallet opens
 ```
 
 In Go:
