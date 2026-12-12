@@ -7,8 +7,9 @@ Suggestions that are not in scope. Do not build these until the owner accepts th
 | 1 | Final project name. "Scribe" is a placeholder; the rules forbid names starting with "Gno". | open |
 | 2 | Testnet chain ID: third-party entries say `onyx-1`. Confirm on the official docs before deploying. | open |
 | 3 | Can a realm be deployed under `gno.land/r/scribe/...` on the testnet, or must it be under the deployer's address or username? Change `gnomod.toml` accordingly. | open |
-| 4 | Build `scribe session` before the deadline, or leave it to v0.2? | decided 12 Dec: v0.2, to make room for TypeScript |
-| 6 | ADR 004: accept TS output as plain wallet messages (Adena `DoContract` shape) rather than binding to gno-js-client's `GnoWallet`? | open |
-| 7 | npm package name for `ts/runtime` (placeholder `@scribe-gno/runtime`), and whether to publish before the deadline. | open |
-| 8 | Confirm Adena's current `DoContract` message shape on the testnet (docs.gno.land shows `{ type: "/vm.m_call", value: {...} }`). | open |
+| 4 | Build session tooling before the deadline? | decided 12 Dec: yes, as the session kit; TS generator dropped |
+| 6 | ADR 005: accept the session kit design (ed25519 keys, realm-only policies, 24h default, client guard)? | open |
+| 7 | npm package name for the session kit (placeholder `@scribe-gno/session-kit`), and whether to publish before the deadline. | open |
+| 8 | Does Adena sign `MsgCreateSession` (and revoke)? If not, the grant is signed with gnokey in the demo. | open |
+| 9 | Does `@gnolang/tm2-js-client`'s Signature type carry `session_addr`? If not, contribute it or encode it ourselves. | open |
 | 5 | Exact `vm/qfuncs` JSON on the live chain: the fixture was written from `vm/types.go`, not captured live. | open |

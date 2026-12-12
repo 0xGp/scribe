@@ -85,7 +85,7 @@ func TestSessions(t *testing.T) {
 		t.Fatalf("scoped session should not be danger: %+v", scoped.Actions[0].Warnings)
 	}
 	text := scoped.Text()
-	for _, want := range []string{"calls to gno.land/r/scribe/tavernbank (and realms under it)", "up to 2 GNOT every 1 day", "2026-12-17"} {
+	for _, want := range []string{"calls to gno.land/r/scribe/tavernbank (and realms under it)", "up to 2 GNOT every 1 day", "2026-12-17", "fees paid by the session count"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in\n%s", want, text)
 		}

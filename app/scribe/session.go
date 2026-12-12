@@ -1,0 +1,227 @@
+package main
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/0xGp/scribe/lib/clearsign"
+	"github.com/0xGp/scribe/lib/rpc"
+	"github.com/0xGp/scribe/lib/runtime"
+	"github.com/0xGp/scribe/lib/session"
+)
+
+// multiFlag collects a repeated flag such as --realm a --realm b.
+type multiFlag []string
+
+func (m *multiFlag) String() string     { return strings.Join(*m, ",") }
+func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
+
+// runSession handles `scribe session grant|sign|revoke`.
+func runSession(args []string) error {
+	if len(args) == 0 {
+		return errors.New("session needs grant, sign or revoke")
+	}
+	switch args[0] {
+	case "grant":
+		return sessionGrant(args[1:])
+	case "sign":
+		return sessionSign(args[1:])
+	case "revoke":
+		return sessionRevoke(args[1:])
+	}
+	return fmt.Errorf("unknown session command %q", args[0])
+}
+
+// sessionGrant creates a session key, saves its seed to a file only the user
+// can read, and prints the unsigned MsgCreateSession transaction plus its
+// plain-language preview. The user signs that transaction once with their
+// wallet (gnokey sign, or a browser wallet).
+func sessionGrant(args []string) error {
+	fs := flag.NewFlagSet("session grant", flag.ContinueOnError)
+	creator := fs.String("creator", "", "your address (g1...)")
+	var realms multiFlag
+	fs.Var(&realms, "realm", "realm the session may call (repeatable)")
+	limit := fs.String("limit", "", "spend limit, e.g. 2000000ugnot (empty: cannot spend, not even fees)")
+	period := fs.Duration("period", 24*time.Hour, "spend limit resets every period (0: lifetime cap)")
+	ttl := fs.Duration("ttl", session.DefaultTTL, "how long the session lives")
+	bank := fs.Bool("bank-send", false, "also allow plain coin transfers")
+	keyOut := fs.String("key-out", "session.key", "file to write the session key seed (hex, mode 0600)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *limit == "" {
+		*period = 0
+		fmt.Fprintln(os.Stderr, "warning: no --limit: the session cannot pay network fees, so it cannot send transactions on a chain that charges fees")
+	}
+	key, err := session.NewKey()
+	if err != nil {
+		return err
+	}
+	msg, err := session.BuildGrant(*creator, key, session.Policy{
+		Realms: realms, SpendLimit: *limit, SpendPeriod: *period, TTL: *ttl, BankSend: *bank,
+	}, time.Now())
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(*keyOut, []byte(hex.EncodeToString(key.Seed())+"\n"), 0o600); err != nil {
+		return err
+	}
+	tx := map[string]any{"msg": []any{msg}, "fee": map[string]any{"gas_wanted": "1000000", "gas_fee": "1000000ugnot"}, "signatures": nil, "memo": ""}
+	b, _ := json.MarshalIndent(tx, "", "  ")
+	fmt.Println(string(b))
+	p, err := clearsign.Decode(b, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "\nSession key %s saved to %s\nThe user will see:\n\n%s", key.Address(), *keyOut, p.Text())
+	return nil
+}
+
+// sessionSign signs a transaction with a saved session key, after checking
+// every message against the session's permissions. Account number and
+// sequence come from the chain (--rpc) or from flags.
+func sessionSign(args []string) error {
+	fs := flag.NewFlagSet("session sign", flag.ContinueOnError)
+	keyFile := fs.String("key", "session.key", "session key seed file")
+	master := fs.String("master", "", "the address that granted the session")
+	rpcURL := fs.String("rpc", "", "node RPC, to read account number, sequence and permissions")
+	chainID := fs.String("chain-id", "onyx-1", "chain ID")
+	accNum := fs.Uint64("account-number", 0, "session account number (if no --rpc)")
+	seq := fs.Uint64("sequence", 0, "session sequence (if no --rpc)")
+	var allow multiFlag
+	fs.Var(&allow, "allow", "session allow_paths entry (if no --rpc; repeatable)")
+	var file string
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		file, args = args[0], args[1:]
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if file == "" {
+		return errors.New("session sign needs a transaction file")
+	}
+	key, err := loadKey(*keyFile)
+	if err != nil {
+		return err
+	}
+	if *rpcURL != "" {
+		raw, err := rpc.New(*rpcURL).QuerySessionAccount(*master, key.Address())
+		if err != nil {
+			return err
+		}
+		st, err := session.ParseAccount(raw)
+		if err != nil {
+			return err
+		}
+		*accNum, *seq = st.AccountNumber, st.Sequence
+		if len(allow) == 0 {
+			allow = st.AllowPaths
+		}
+	}
+	if len(allow) == 0 {
+		return errors.New("unknown session permissions: give --rpc or --allow")
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	var tx struct {
+		Msg []map[string]any `json:"msg"`
+		Fee struct {
+			GasWanted json.Number `json:"gas_wanted"`
+			GasFee    string      `json:"gas_fee"`
+		} `json:"fee"`
+		Memo string `json:"memo"`
+	}
+	dec := json.NewDecoder(strings.NewReader(string(data)))
+	dec.UseNumber()
+	if err := dec.Decode(&tx); err != nil {
+		return fmt.Errorf("read transaction: %w", err)
+	}
+	gas, err := tx.Fee.GasWanted.Int64()
+	if err != nil {
+		var s string
+		if json.Unmarshal([]byte(`"`+tx.Fee.GasWanted.String()+`"`), &s) == nil {
+			_, err = fmt.Sscan(s, &gas)
+		}
+		if err != nil {
+			return fmt.Errorf("gas_wanted: %w", err)
+		}
+	}
+	sig, err := key.GuardedSign(allow, session.SignDoc{
+		ChainID: *chainID, AccountNumber: *accNum, Sequence: *seq,
+		GasWanted: gas, GasFee: tx.Fee.GasFee, Msgs: tx.Msg, Memo: tx.Memo,
+	})
+	if err != nil {
+		return err
+	}
+	b, _ := json.MarshalIndent(sig, "", "  ")
+	fmt.Println(string(b))
+	return nil
+}
+
+// sessionRevoke prints the unsigned MsgRevokeSession for a saved key.
+func sessionRevoke(args []string) error {
+	fs := flag.NewFlagSet("session revoke", flag.ContinueOnError)
+	keyFile := fs.String("key", "session.key", "session key seed file")
+	creator := fs.String("creator", "", "the address that granted the session")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	key, err := loadKey(*keyFile)
+	if err != nil {
+		return err
+	}
+	tx := map[string]any{"msg": []any{session.BuildRevoke(*creator, key)}, "fee": map[string]any{"gas_wanted": "500000", "gas_fee": "1000000ugnot"}, "signatures": nil, "memo": ""}
+	b, _ := json.MarshalIndent(tx, "", "  ")
+	fmt.Println(string(b))
+	return nil
+}
+
+func loadKey(path string) (*session.Key, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	seed, err := hex.DecodeString(strings.TrimSpace(string(b)))
+	if err != nil {
+		return nil, fmt.Errorf("session key file: %w", err)
+	}
+	return session.KeyFromSeed(seed)
+}
+
+// runMulticall runs many read-only queries on one realm in one request:
+// scribe multicall --rpc URL --pkg PATH 'TabOf("g1...")' 'Render("")'
+func runMulticall(args []string) error {
+	fs := flag.NewFlagSet("multicall", flag.ContinueOnError)
+	rpcURL := fs.String("rpc", "", "node RPC URL")
+	pkg := fs.String("pkg", "", "realm path")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *rpcURL == "" || *pkg == "" || fs.NArg() == 0 {
+		return errors.New("multicall needs --rpc, --pkg and at least one expression")
+	}
+	qs := make([]runtime.Query, fs.NArg())
+	for i, e := range fs.Args() {
+		qs[i] = runtime.Query{PkgPath: *pkg, Expr: e}
+	}
+	res, err := rpc.New(*rpcURL).QEvalMany(qs)
+	if err != nil {
+		return err
+	}
+	for _, r := range res {
+		if r.Err != nil {
+			fmt.Printf("%s\n  error: %v\n", r.Query.Expr, r.Err)
+		} else {
+			fmt.Printf("%s\n  %s\n", r.Query.Expr, strings.TrimSpace(r.Value))
+		}
+	}
+	return nil
+}

@@ -13,8 +13,8 @@
 | `examples/tavernbankclient` | Generated client for the demo realm |
 | `blockchain/realms/tavernbank` | Demo Gno realm |
 | `registry` | Clear-signing descriptors |
-| `lib/codegen/ts.go` (planned) | TypeScript client generator |
-| `ts/runtime` (planned) | npm runtime for TS clients |
-| `ts/clearsign` (stretch) | Browser preview |
-| `examples/ts` (planned) | Generated TS modules |
+| `lib/session` | Session keys, grants, guard, sign bytes, account parsing |
+| `lib/rpc/batch.go` | Multicall |
+| `ts/session-kit` | Browser session kit (TS) |
+| `scripts/sessionvector` | Writes the Go→TS session test vector |
 | `app/web-demo` (planned) | Adena demo page |

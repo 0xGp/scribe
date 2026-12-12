@@ -10,5 +10,5 @@ What the owner must set up. Names only. Never paste secret values.
 | 4 | `GNOKEY_NAME` in `.env` (key name, not the key) | Scripts that sign |
 | 5 | DoraHacks account registered for Gnome Tavern | Submission |
 | 6 | GitHub repo for the project | Submission link |
-| 7 | Node.js 20+ with npm, and TypeScript (`npm i -D typescript`) | TS runtime tests and `tsc --strict` on generated modules |
+| 7 | Node.js 20+ with npm | Session kit build and tests (`ts/session-kit`) |
 | 8 | Adena browser extension with a testnet account | Web demo |

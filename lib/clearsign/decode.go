@@ -292,12 +292,16 @@ func decodeCreateSession(m map[string]any) Action {
 	switch {
 	case CoinsEmpty(limit):
 		a.Fields = append(a.Fields, Field{"Spending", "none (it cannot spend coins, including fees)"})
+		a.Warnings = append(a.Warnings, Warning{Info, "With no spending allowed, the session cannot pay network fees, so it cannot send transactions on a chain that charges fees."})
 	case period == "" || period == "0":
 		a.Fields = append(a.Fields, Field{"Spending", "up to " + FormatCoins(limit) + " in total"})
 	default:
 		var sec int64
 		fmt.Sscan(period, &sec)
 		a.Fields = append(a.Fields, Field{"Spending", "up to " + FormatCoins(limit) + " every " + humanDuration(sec)})
+	}
+	if !CoinsEmpty(limit) {
+		a.Warnings = append(a.Warnings, Warning{Info, "Network fees paid by the session count against its spending limit."})
 	}
 	return a
 }

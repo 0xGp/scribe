@@ -31,7 +31,7 @@ func TestAddressValidate(t *testing.T) {
 
 func TestMsgShape(t *testing.T) {
 	m := Call{PkgPath: "gno.land/r/x", Func: "F"}.Msg("g1me")
-	if m["@type"] != "/vm.m_call" || len(m["args"].([]string)) != 0 {
+	if _, has := m["args"]; m["@type"] != "/vm.m_call" || has {
 		t.Fatalf("msg: %v", m)
 	}
 }

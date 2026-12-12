@@ -15,9 +15,18 @@ Update this table when a file is added or moved.
 | [docs/workflow/hackathon-plan.md](../workflow/hackathon-plan.md) | Day-by-day plan and demo script |
 | [docs/features/typed-clients.md](../features/typed-clients.md) | Feature: generator |
 | [docs/features/clear-signing.md](../features/clear-signing.md) | Feature: decoder |
-| [docs/features/typescript-clients.md](../features/typescript-clients.md) | Feature: TS generator (planned) |
-| [docs/decisions/004-typescript-output.md](../decisions/004-typescript-output.md) | ADR 004 (proposed) |
-| `test/features/typescript-clients.md` | Test spec: TS generator |
+| [docs/features/session-kit.md](../features/session-kit.md) | Feature: dApp session kit |
+| [docs/features/multicall.md](../features/multicall.md) | Feature: multicall |
+| [docs/decisions/004-typescript-output.md](../decisions/004-typescript-output.md) | ADR 004 (rejected) |
+| [docs/decisions/005-session-kit.md](../decisions/005-session-kit.md) | ADR 005 (proposed) |
+| `test/features/session-kit.md` | Test spec: session kit |
+| `lib/session/key.go`, `bech32.go`, `grant.go`, `sign.go`, `account.go` | Session kit (Go) |
+| `lib/rpc/batch.go` | Multicall, session account queries |
+| `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |
+| `adapters/gnoclient/session.go` | Session tx building (NOT VERIFIED) |
+| `ts/session-kit/` | Session kit (TS): `src/*.ts`, `test/vector.test.mjs` |
+| `scripts/sessionvector/main.go` | Writes `test/fixtures/session_vector.json` |
+| `test/fixtures/session_vector.json` | Go→TS cross-language vector |
 | [docs/decisions/001-stdlib-only-core.md](../decisions/001-stdlib-only-core.md) | ADR 001 |
 | [docs/decisions/002-calls-vs-queries.md](../decisions/002-calls-vs-queries.md) | ADR 002 |
 | [docs/decisions/003-descriptor-format.md](../decisions/003-descriptor-format.md) | ADR 003 |
