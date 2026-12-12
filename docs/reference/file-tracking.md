@@ -15,6 +15,9 @@ Update this table when a file is added or moved.
 | [docs/workflow/hackathon-plan.md](../workflow/hackathon-plan.md) | Day-by-day plan and demo script |
 | [docs/features/typed-clients.md](../features/typed-clients.md) | Feature: generator |
 | [docs/features/clear-signing.md](../features/clear-signing.md) | Feature: decoder |
+| [docs/features/typescript-clients.md](../features/typescript-clients.md) | Feature: TS generator (planned) |
+| [docs/decisions/004-typescript-output.md](../decisions/004-typescript-output.md) | ADR 004 (proposed) |
+| `test/features/typescript-clients.md` | Test spec: TS generator |
 | [docs/decisions/001-stdlib-only-core.md](../decisions/001-stdlib-only-core.md) | ADR 001 |
 | [docs/decisions/002-calls-vs-queries.md](../decisions/002-calls-vs-queries.md) | ADR 002 |
 | [docs/decisions/003-descriptor-format.md](../decisions/003-descriptor-format.md) | ADR 003 |

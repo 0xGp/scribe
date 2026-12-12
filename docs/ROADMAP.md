@@ -9,6 +9,9 @@
 - [x] CLI with exit code 3 on danger
 - [ ] Checked against the live testnet (`scribe abi --rpc`, deploy demo realm)
 - [ ] `adapters/gnoclient` compiled and used for one real transaction
+- [ ] TypeScript generator (`scribe gen --lang ts`) + `ts/runtime`, wallet-ready messages for Adena
+- [ ] Web demo: generated TS client → preview → Adena signs
+- [ ] Stretch: `ts/clearsign` browser preview from the same registry
 - [ ] Demo video + DoraHacks BUIDL page
 
 ## v0.2: right after submission (retention prizes reward continued shipping)
@@ -16,7 +19,8 @@
 - **`scribe session`**: build least-privilege session grants from a realm interface (the ERC-7715 idea): `scribe session --realm gno.land/r/x --funcs Order,SettleFor --daily 2GNOT --expires 24h`.
 - **Interface descriptors**: one descriptor for the GRC20 shape (`Transfer`, `Approve`, ...) applied to any realm that matches, so every token gets readable previews without its own file.
 - **`scribe gen --check`** for CI: fails when a generated client is out of date with the realm.
-- **TypeScript generator** for front ends using gno-js-client and browser wallets.
+- **`ts/clearsign`** if it didn't make the deadline, published to npm with `ts/runtime`.
+- Talk to the gno-js-client maintainers about sharing one generator core (ADR 004).
 
 ## v0.3: wallet integration
 

@@ -6,4 +6,5 @@ One markdown file per feature. Write it before the code. Say what the user can d
 |---|---|
 | [Typed realm clients](typed-clients.md) | built, tested offline |
 | [Clear signing](clear-signing.md) | built, tested offline |
-| Session builder (`scribe session`) | roadmap, see [ROADMAP](../ROADMAP.md) |
+| [TypeScript realm clients](typescript-clients.md) | planned for the hackathon |
+| Session builder (`scribe session`) | moved to v0.2, see [ROADMAP](../ROADMAP.md) |
