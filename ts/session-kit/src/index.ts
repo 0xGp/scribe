@@ -23,6 +23,7 @@ export {
   read, inspect, resolveRpc, isRealmType, shortLog, NETWORKS,
   type Network, type NodeOptions, type ReadResult, type RealmFunc, type RealmInfo,
 } from "./read.js";
+// DEFAULT_SESSION_GAS lives in ./chain (entry scribe-session-kit/chain).
 export {
   decode, previewText, maxLevel, registryOf, formatCoins, formatUnits, coinsEmpty, KNOWN_DENOMS,
   type Preview, type Action, type Field, type Warning, type Level,

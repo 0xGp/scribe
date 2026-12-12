@@ -3,7 +3,7 @@
 What was tested, how, and the result. Run on 2026-12-12, macOS (arm64), Go 1.27.5, Node 24.20.0.
 Raw command output: [live-output.md](live-output.md). Transactions: [transactions.md](transactions.md). Bugs: [bugs.md](bugs.md).
 
-**Summary:** every offline test passes, and on the live Onyx testnet `abi --rpc`, `gen --rpc` and `multicall` work. The live run found one high-severity bug ([B1](bugs.md#b1-gen---rpc-skipped-every-write-function-on-live-realms)), now fixed. The demo realm is deployed but not yet served by Onyx ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)), so nothing that needs it has run.
+**Summary:** every offline test passes, and on the live Onyx testnet `abi --rpc`, `gen --rpc` and `multicall` work. The live run found one high-severity bug ([B1](bugs.md#b1-gen---rpc-skipped-every-write-function-on-live-realms)), now fixed. The demo realm is deployed but not yet served by Onyx ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)), so nothing that needs it has run on Onyx. On 2026-12-12 evening Onyx's RPC went down ([E2](bugs.md#e2-onyx-rpc-down)), so the realm flows ran on a **local gno v1.8.1 chain** instead: every one passed, after four fixes ([B9](bugs.md#b9-session-grant-and-revoke-ran-out-of-gas) to [B12](bugs.md#b12-gnokey-pipe-in-the-docs-would-broadcast)).
 
 ## How to reproduce
 
@@ -52,17 +52,29 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | Deploy demo realm | `gnokey maketx addpkg` tavernbank | On chain, `success:true` ([transactions.md](transactions.md)) |
 | Read deployed realm | `scribe abi --rpc`, `multicall` on tavernbank | **Blocked:** Onyx has not enabled the package yet ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)) |
 
+## Live tests (local chain, gno v1.8.1)
+
+`gnoland start -lazy` built from gno v1.8.1 (chain `dev`, RPC `http://127.0.0.1:26657`), gno's public `test1` account, tavernbank deployed at `gno.land/r/scribe/tavernbank` (9,194 bytes). How: [local-chain guide](../guides/local-chain.md). The tab of `test1` is the running check: 0 → 450 → 1050 → 1150 → 1425 → 1625 → 1925.
+
+| Feature | What was run | Result |
+|---|---|---|
+| `scribe inspect`, `read` (`--net local`) | tavernbank interface; `TabOf`, `Render` | Pass: 4 calls, 2 queries; values match each write below |
+| Plain call (gnokey) | `Order("ale", 450)` | Pass: tab 450; 1,988,725 gas |
+| `scribe decode` on real gnokey output | `gnokey maketx call … -broadcast=false \| scribe decode -`: `Order`, and `SetMenuOpen` with coins sent | Pass: plain words; admin and coins-sent warnings |
+| Session grant (CLI) | `scribe session grant --net local`, signed with gnokey | **Failed first:** out of gas at the 1M default ([B9](bugs.md#b9-session-grant-and-revoke-ran-out-of-gas)). Fixed: 1,364,464 of 2M |
+| Session-signed order (CLI) | `scribe session sign` + `gnokey broadcast` | **Failed first:** no broadcastable output ([B10](bugs.md#b10-session-sign-printed-no-transaction-to-broadcast)). Fixed: 3 orders accepted, sequence read from chain each time; fees counted in `spend_used` |
+| Out-of-grant call | session-signed `wugnot.Transfer` | Refused by Scribe before signing; with Scribe's check bypassed, refused by the chain: `not permitted by session AllowPaths` |
+| Revoke | `scribe session revoke`, signed with gnokey | **Failed first:** out of gas at 500k ([B9](bugs.md#b9-session-grant-and-revoke-ran-out-of-gas)). Fixed: 934,716 of 1.5M; later orders refused: `unknown session` / `session not found` |
+| `adapters/gnoclient` | `CallSafely(tavernbankclient.New().Order("porter", 275))` with gno's own client | Pass: preview shown, then broadcast; tab +275; 1,657,569 gas |
+| TS `SessionClient` (Node) | two `client.call(…Order…)`, then a `wugnot` call | Pass: both orders accepted (sequence tracked locally), tab +200; out-of-grant call refused before sending |
+
 ## Not tested yet
 
 | What | Why | Needs |
 |---|---|---|
-| Read and call the deployed tavernbank | Onyx package checker has not passed it | gpas status "Passed" |
-| One real transaction through `adapters/gnoclient` | not run | a live realm (tavernbank) |
-| Session sign bytes vs gnokey; one live session-signed tx | not run | tavernbank live |
-| Web demo live broadcast (Adena) | not built yet | tavernbank live, Adena on Onyx |
-| Web demo clicked through | only checked that the page loads (HTTP 200) | a browser run |
-| `gno test` on tavernbank | gno toolchain not installed | `gno` binary |
-| `scribe decode` on a real on-chain tx | decode works on JSON offline; not fed a tx fetched from the chain | a fetched tx (the deploy tx is one) |
+| Any of the above on Onyx | Onyx RPC down ([E2](bugs.md#e2-onyx-rpc-down)); tavernbank not served ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)) | Onyx back, gpas "Passed" |
+| Web demo live broadcast (Adena) | needs the Adena extension, which the test browser does not have | a browser with Adena, pointed at Onyx or the local chain |
+| `gno test` on tavernbank | `gno` binary not installed | `gno` binary |
 
 ## Hackathon gate
 

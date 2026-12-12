@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"io"
 	"os"
@@ -8,6 +9,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/0xGp/scribe/lib/session"
 )
 
 func TestParseInterspersed(t *testing.T) {
@@ -137,5 +140,41 @@ func TestDecodeRegistryBuiltIn(t *testing.T) {
 	}
 	if _, err := decodeRegistry("does-not-exist"); err == nil {
 		t.Fatal("a missing --registry folder must fail")
+	}
+}
+
+// session sign prints a transaction gnokey can broadcast: every original
+// field kept, signatures replaced by the one session signature, with its
+// session_addr (the chain refuses a session signature without it).
+func TestWithSessionSignature(t *testing.T) {
+	in := []byte(`{"msg":[{"@type":"/vm.m_call","func":"Order"}],"fee":{"gas_wanted":"3000000","gas_fee":"6000ugnot"},"signatures":null,"memo":"hi"}`)
+	sig := session.Signature{PubKey: map[string]any{"@type": "/tm.PubKeyEd25519", "value": "AAAA"}, Signature: "c2ln", SessionAddr: "g1session"}
+	out, err := withSessionSignature(in, sig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tx struct {
+		Msg        []map[string]any    `json:"msg"`
+		Memo       string              `json:"memo"`
+		Fee        map[string]string   `json:"fee"`
+		Signatures []session.Signature `json:"signatures"`
+	}
+	if err := json.Unmarshal(out, &tx); err != nil {
+		t.Fatal(err)
+	}
+	if len(tx.Msg) != 1 || tx.Memo != "hi" || tx.Fee["gas_fee"] != "6000ugnot" {
+		t.Fatalf("fields lost: %s", out)
+	}
+	if len(tx.Signatures) != 1 || tx.Signatures[0].SessionAddr != "g1session" || tx.Signatures[0].Signature != "c2ln" {
+		t.Fatalf("signature not set with session_addr: %s", out)
+	}
+	if _, err := withSessionSignature([]byte(`[1]`), sig); err == nil {
+		t.Fatal("a non-object transaction must fail")
+	}
+}
+
+func TestGasDefaultsCoverMeasuredUse(t *testing.T) {
+	if grantGas < 1_359_112*13/10 || revokeGas < 934_733*13/10 {
+		t.Fatalf("defaults need 30%% headroom over measured gas: grant %d, revoke %d", grantGas, revokeGas)
 	}
 }

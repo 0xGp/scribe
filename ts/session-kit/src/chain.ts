@@ -116,6 +116,14 @@ export interface CallOptions {
 }
 
 /**
+ * Default gas limit for a session-signed call. Measured on a gno v1.8.1
+ * chain (2026-12-12): a small realm call (tavernbank Order) used about
+ * 1.66M to 1.99M gas, so the old 2M default left no room. Override per
+ * call with `gasWanted` for heavier realms.
+ */
+export const DEFAULT_SESSION_GAS = 3_000_000;
+
+/**
  * A dApp's handle on one session: it reads the session's permissions and
  * sequence from the chain, refuses out-of-scope messages before signing,
  * signs with the session key, and broadcasts.
@@ -128,13 +136,13 @@ export class SessionClient {
     private readonly provider: ChainProvider,
     readonly master: string,
     readonly key: SessionKey,
-    private readonly defaults: { gasWanted: number; gasFee?: string } = { gasWanted: 2_000_000 },
+    private readonly defaults: { gasWanted: number; gasFee?: string } = { gasWanted: DEFAULT_SESSION_GAS },
   ) {}
 
   /** Connects to a node with gno-js-client's JSON-RPC provider. */
   static async connect(o: { rpcUrl: string; master: string; key: SessionKey; gasWanted?: number; gasFee?: string }): Promise<SessionClient> {
     const provider = (await GnoJSONRPCProvider.create(o.rpcUrl)) as unknown as ChainProvider;
-    return new SessionClient(provider, o.master, o.key, { gasWanted: o.gasWanted ?? 2_000_000, gasFee: o.gasFee });
+    return new SessionClient(provider, o.master, o.key, { gasWanted: o.gasWanted ?? DEFAULT_SESSION_GAS, gasFee: o.gasFee });
   }
 
   /** Re-reads the session from the chain (permissions, sequence, expiry). */

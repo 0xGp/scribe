@@ -52,9 +52,9 @@ test("call: guarded, session-signed, decodable by tm2-js-client, sequence advanc
   assert.equal(tx.signatures[0].session_addr, key.address);
   assert.equal(tx.signatures[0].pub_key.type_url, "/tm.PubKeyEd25519");
   assert.deepEqual(MsgCall.decode(tx.messages[0].value).args, ["stout", "500"]);
-  assert.equal(tx.fee.gas_fee, "4000ugnot", "default fee: chain minimum for 2M gas + 100%, not 1 GNOT");
+  assert.equal(tx.fee.gas_fee, "6000ugnot", "default fee: chain minimum for 3M gas + 100%, not 1 GNOT");
 
-  const doc = { chainId: "onyx-1", accountNumber: 41n, sequence: 8n, gasWanted: 2000000, gasFee: "4000ugnot",
+  const doc = { chainId: "onyx-1", accountNumber: 41n, sequence: 8n, gasWanted: 3000000, gasFee: "6000ugnot",
     msgs: [{ "@type": "/vm.m_call", caller: MASTER, send: "", max_deposit: "", pkg_path: REALM, func: "Order", args: ["stout", "500"] }], memo: "" };
   assert.ok(await verify(key, tx, doc), "second tx is signed over sequence 8");
 });
