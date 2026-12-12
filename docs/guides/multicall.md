@@ -23,8 +23,23 @@ for _, r := range res {
 ## CLI
 
 ```bash
-scribe multicall --rpc $SCRIBE_RPC_URL --pkg gno.land/r/me/tavernbank 'TabOf("g1…")' 'TabOf("g1…")' 'Render("")'
+scribe read gno.land/r/gnoland/wugnot 'TotalSupply()' 'BalanceOf("g1…")' 'Render("")'
+scribe read gno.land/r/gnoland/wugnot 'TotalSupply()' --net mainnet
 ```
+
+(`scribe multicall --pkg PATH EXPR...` is the older spelling of the same command.)
+
+## Browser and Node (TypeScript)
+
+No dependencies, plain `fetch`, one HTTP request:
+
+```ts
+import { read } from "scribe-session-kit";
+const [supply, mine] = await read("gno.land/r/gnoland/wugnot", ["TotalSupply()", `BalanceOf("${addr}")`]);
+if (mine.error) showError(mine.error); else show(mine.value);   // "(0 int64)"
+```
+
+Pass `{ net: "mainnet" }`, `{ net: "local" }` or `{ net: "https://my-node" }` for another network. Onyx's RPC allows cross-origin requests (`access-control-allow-origin: *`), so this runs on any web page.
 
 ## Notes
 

@@ -4,19 +4,37 @@ Calling a realm with gno's client means building `vm.MsgCall{Func: "Transfer", A
 
 ## 1. Generate
 
-From the realm's source folder (works offline):
+For a project, list your realms once in `scribe.json` and generate them all:
 
 ```bash
-scribe gen --src ./realms/tavernbank --package tavern --out internal/tavern/client.go
+scribe init          # writes scribe.json; edit its "realms" list
+scribe gen           # writes every client listed there
 ```
 
-From a deployed realm:
+```json
+{
+  "network": "onyx",
+  "realms": [
+    { "pkg": "gno.land/r/gnoland/wugnot", "out": "internal/wugnot/client.go", "package": "wugnot" },
+    { "src": "./realms/tavernbank", "out": "internal/tavern/client.go", "package": "tavern" }
+  ]
+}
+```
+
+`pkg` reads a deployed realm from the network; `src` reads a local folder (works offline). Commit the generated files, and keep them current in CI:
 
 ```bash
-scribe gen --rpc $SCRIBE_RPC_URL --pkg gno.land/r/gnoland/wugnot --package wugnot --out internal/wugnot/client.go
+scribe gen --check   # exit 1 and a list of stale clients if a realm changed
 ```
 
-Re-run it when the realm changes. Commit the generated file.
+One realm, no config:
+
+```bash
+scribe gen ./realms/tavernbank -o internal/tavern/client.go --package tavern
+scribe gen gno.land/r/gnoland/wugnot -o internal/wugnot/client.go
+```
+
+Look before you generate: `scribe inspect gno.land/r/gnoland/wugnot` lists the calls (sign a transaction) and queries (free reads).
 
 ## 2. What you get
 
@@ -66,6 +84,6 @@ The adapter compiles against gno v1.8.1 (needs Go 1.25.9+) and CI builds it on e
 
 ## Tips
 
-- `scribe abi --src DIR` prints the interface as JSON if you want to inspect it.
-- `scribe descriptor --src DIR` writes a starter clear-signing description from the same interface ([clear signing guide](clear-signing.md)).
+- `scribe abi <realm>` prints the interface as JSON (for tools); `scribe inspect <realm>` prints it for people.
+- `scribe descriptor <realm>` writes a starter clear-signing description from the same interface ([clear signing guide](clear-signing.md)).
 - TypeScript: use gno-js-client's own generator (`gno-gen-module`); Scribe doesn't duplicate it.

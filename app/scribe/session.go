@@ -117,8 +117,15 @@ func sessionSign(args []string) error {
 	if err != nil {
 		return err
 	}
-	if *rpcURL != "" {
-		raw, err := newRPC(*rpcURL).QuerySessionAccount(*master, key.Address())
+	if *rpcURL != "" || netName != "" {
+		net, err := resolveNetwork(*rpcURL, nil)
+		if err != nil {
+			return err
+		}
+		if net.ChainID != "" && !chainSet(fs) {
+			*chainID = net.ChainID
+		}
+		raw, err := newRPC(net.RPC).QuerySessionAccount(*master, key.Address())
 		if err != nil {
 			return err
 		}
@@ -224,8 +231,12 @@ func (f feeFlags) resolve() (map[string]any, error) {
 	fee, source := *f.gasFee, "--gas-fee"
 	if fee == "" {
 		price, from := session.DefaultGasPrice, "default gas price (Onyx)"
-		if *f.rpcURL != "" {
-			raw, err := newRPC(*f.rpcURL).QueryGasPrice()
+		if *f.rpcURL != "" || netName != "" {
+			net, err := resolveNetwork(*f.rpcURL, nil)
+			if err != nil {
+				return nil, err
+			}
+			raw, err := newRPC(net.RPC).QueryGasPrice()
 			if err != nil {
 				return nil, fmt.Errorf("read gas price: %w", err)
 			}
@@ -242,6 +253,13 @@ func (f feeFlags) resolve() (map[string]any, error) {
 	}
 	fmt.Fprintf(os.Stderr, "fee: %s for %d gas (%s)\n", fee, *f.gasWanted, source)
 	return map[string]any{"gas_wanted": strconv.FormatInt(*f.gasWanted, 10), "gas_fee": fee}, nil
+}
+
+// chainSet reports whether --chain-id was given explicitly.
+func chainSet(fs *flag.FlagSet) bool {
+	set := false
+	fs.Visit(func(f *flag.Flag) { set = set || f.Name == "chain-id" })
+	return set
 }
 
 // parseInterspersed parses flags that may come before, between or after the
@@ -287,14 +305,44 @@ func runMulticall(args []string) error {
 	if err != nil {
 		return err
 	}
-	if *rpcURL == "" || *pkg == "" || len(exprs) == 0 {
-		return errors.New("multicall needs --rpc, --pkg and at least one expression")
+	if *pkg == "" || len(exprs) == 0 {
+		return errors.New("multicall needs --pkg and at least one expression (or: scribe read <pkg> 'Expr()')")
+	}
+	return readValues(*rpcURL, *pkg, exprs)
+}
+
+// runRead handles `scribe read <pkg> 'Expr()' ...`: multicall with the realm
+// as the first argument.
+func runRead(args []string) error {
+	fs := flag.NewFlagSet("read", flag.ContinueOnError)
+	rpcURL := fs.String("rpc", "", "node RPC URL (overrides --net)")
+	addNetFlags(fs)
+	pos, err := parseInterspersed(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(pos) < 2 {
+		return errors.New("usage: scribe read <pkg> 'Expr()' ['Expr()' ...]   e.g. scribe read gno.land/r/gnoland/wugnot 'TotalSupply()'")
+	}
+	return readValues(*rpcURL, pos[0], pos[1:])
+}
+
+// readValues runs exprs on pkg in one batched request and prints each
+// value or error.
+func readValues(rpcFlag, pkg string, exprs []string) error {
+	cfg, err := loadConfig()
+	if err != nil {
+		return err
+	}
+	net, err := resolveNetwork(rpcFlag, cfg)
+	if err != nil {
+		return err
 	}
 	qs := make([]runtime.Query, len(exprs))
 	for i, e := range exprs {
-		qs[i] = runtime.Query{PkgPath: *pkg, Expr: e}
+		qs[i] = runtime.Query{PkgPath: pkg, Expr: e}
 	}
-	res, err := newRPC(*rpcURL).QEvalMany(qs)
+	res, err := newRPC(net.RPC).QEvalMany(qs)
 	if err != nil {
 		return err
 	}

@@ -29,10 +29,13 @@ Update this table when a file is added or moved.
 | `lib/session/key.go`, `bech32.go`, `grant.go`, `sign.go`, `account.go` | Session kit (Go) |
 | `lib/session/fee.go` | Network fee from gas price (chain minimum + margin) |
 | `ts/session-kit/src/fee.ts` | Same fee rule for the TS kit (`feeFor`) |
+| `ts/session-kit/src/read.ts` | Browser/Node `read` (batched qeval) and `inspect` (qfuncs), plain fetch, network names |
+| `ts/session-kit/test/read.test.mjs` | read/inspect tests against a fake node (live wugnot qfuncs answer) |
 | `lib/rpc/batch.go` | Multicall, session account and gas price queries |
 | `lib/rpc/retry_test.go` | Retry, gateway-error and short-error tests |
-| `app/scribe/main_test.go` | CLI tests (flag parsing) |
-| `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |
+| `app/scribe/main_test.go` | CLI tests: flag parsing, targets, networks, scribe.json, gen --check, inspect, built-in registry |
+| `app/scribe/dx.go` | CLI: network names (`--net`), positional realm targets, `scribe.json`, `init`, `gen` for all realms and `--check`, `inspect` text |
+| `app/scribe/session.go` | CLI: session grant/sign/revoke, read/multicall |
 | `adapters/gnoclient/session.go` | Session tx building (compiles; live tx NOT VERIFIED) |
 | `ts/session-kit/` | Session kit (TS): `src/*.ts`; `src/chain.ts` = `SessionClient` (entry `scribe-session-kit/chain`); tests `test/vector.test.mjs`, `test/chain.test.mjs` |
 | `docs/guides/*.md` | Developer guides: getting started, typed clients, clear signing, session keys, multicall, CLI |
@@ -55,6 +58,8 @@ Update this table when a file is added or moved.
 | `blockchain/realms/tavernbank/tavernbank.gno`, `gnomod.toml` | Demo realm |
 | `registry/foo20.json` | Curated descriptor (verified) |
 | `registry/tavernbank.json` | Generated descriptor (not yet reviewed) |
+| `registry/embed.go` | Embeds `registry/*.json` in the scribe binary, so `decode` needs no `--registry` |
+| `lib/clearsign/registry_test.go` | Built-in registry and merge tests |
 | `test/fixtures/foo20/` | Real foo20 source copied from gnolang/gno |
 | `test/fixtures/*.json` | Sample transactions and qfuncs JSON |
 | `test/features/*.md` | Test specs |

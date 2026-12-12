@@ -3,6 +3,7 @@ package clearsign
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,6 +42,54 @@ type ParamFormat struct {
 // Registry holds descriptors by realm path.
 type Registry map[string]Descriptor
 
+// LoadRegistryFS reads every *.json descriptor at the root of fsys, e.g.
+// the descriptors embedded in the scribe binary (package registry).
+//
+// Errors: a file cannot be read or is not a descriptor.
+func LoadRegistryFS(fsys fs.FS) (Registry, error) {
+	reg := Registry{}
+	files, err := fs.Glob(fsys, "*.json")
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range files {
+		b, err := fs.ReadFile(fsys, f)
+		if err != nil {
+			return nil, err
+		}
+		if err := reg.add(f, b); err != nil {
+			return nil, err
+		}
+	}
+	return reg, nil
+}
+
+// Merge returns a registry with r's descriptors, overridden by other's for
+// the same realm (a project's own descriptors win over built-in ones).
+func (r Registry) Merge(other Registry) Registry {
+	out := Registry{}
+	for k, v := range r {
+		out[k] = v
+	}
+	for k, v := range other {
+		out[k] = v
+	}
+	return out
+}
+
+// add parses one descriptor file into r.
+func (r Registry) add(name string, b []byte) error {
+	var d Descriptor
+	if err := json.Unmarshal(b, &d); err != nil {
+		return fmt.Errorf("clearsign: %s: %w", filepath.Base(name), err)
+	}
+	if d.PkgPath == "" {
+		return fmt.Errorf("clearsign: %s: missing pkg_path", filepath.Base(name))
+	}
+	r[d.PkgPath] = d
+	return nil
+}
+
 // LoadRegistry reads every *.json descriptor in dir.
 //
 // Errors: a file cannot be read or is not a descriptor.
@@ -58,14 +107,9 @@ func LoadRegistry(dir string) (Registry, error) {
 		if err != nil {
 			return nil, err
 		}
-		var d Descriptor
-		if err := json.Unmarshal(b, &d); err != nil {
-			return nil, fmt.Errorf("clearsign: %s: %w", filepath.Base(f), err)
+		if err := reg.add(f, b); err != nil {
+			return nil, err
 		}
-		if d.PkgPath == "" {
-			return nil, fmt.Errorf("clearsign: %s: missing pkg_path", filepath.Base(f))
-		}
-		reg[d.PkgPath] = d
 	}
 	return reg, nil
 }

@@ -3,8 +3,8 @@
 **What the user can do:** pass any Gno transaction (unsigned `std.Tx`, sign document, single message, or list of messages) to `scribe decode` or `clearsign.Decode` and get a plain-language preview with warnings.
 
 ```bash
-scribe decode tx.json --registry registry/          # text
-scribe decode tx.json --registry registry/ --json   # for wallets and UIs
+scribe decode tx.json                               # text (built-in + ./registry descriptors)
+scribe decode tx.json --json                        # for wallets and UIs
 gnokey maketx call ... | scribe decode -            # stdin
 ```
 
@@ -24,6 +24,6 @@ Exit status: `0` OK, `1` error, `3` the preview carries a danger warning.
 | `/auth.m_revoke_*` | "Revoke …" | none |
 | unknown type | "Unknown message …" | danger |
 
-**Descriptors** (`registry/*.json`): see `lib/clearsign/descriptor.go` for the format. `scribe descriptor --src DIR` writes a starter with `verified: false`. A person reviews the intent text, sets amount formats (decimals, symbol) and flips `verified` to true.
+**Descriptors** (`registry/*.json`): see `lib/clearsign/descriptor.go` for the format. `scribe descriptor <realm>` writes a starter with `verified: false`. A person reviews the intent text, sets amount formats (decimals, symbol) and flips `verified` to true.
 
 **Code:** `lib/clearsign`. Tests: `lib/clearsign/decode_test.go`.

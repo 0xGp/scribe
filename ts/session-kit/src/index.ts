@@ -5,6 +5,7 @@
 //   await wallet.signAndSend([grant]);                       // the ONE wallet popup
 //   const sig = await guardedSign(key, allowPaths(policy), doc); // every later action, no popup
 //
+// Reading realms (read, inspect) uses only fetch, so it is exported here.
 // Sending to a node lives in a separate entry point so this one stays
 // dependency-free for browsers without a bundler:
 //   import { SessionClient } from "scribe-session-kit/chain";
@@ -18,3 +19,7 @@ export {
 } from "./session.js";
 export { saveKey, loadKey, deleteKey } from "./storage.js";
 export { feeFor, DEFAULT_GAS_PRICE, DEFAULT_FEE_MARGIN, type GasPrice } from "./fee.js";
+export {
+  read, inspect, resolveRpc, isRealmType, shortLog, NETWORKS,
+  type Network, type NodeOptions, type ReadResult, type RealmFunc, type RealmInfo,
+} from "./read.js";
