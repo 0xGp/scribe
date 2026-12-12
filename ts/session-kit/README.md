@@ -1,4 +1,4 @@
-# @scribe-gno/session-kit
+# scribe-session-kit
 
 dApp session keys for Gno.land: the user approves one scoped grant, then the dApp signs routine actions without a wallet popup. The ERC-7715 idea, on Gno's built-in sessions.
 

@@ -1,11 +1,13 @@
 {
-  "name": "@scribe-gno/session-kit",
+  "name": "scribe-session-kit",
   "version": "0.0.1",
   "description": "dApp session keys for Gno.land: one grant, then no wallet popup per action (the ERC-7715 idea).",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p .",
     "test": "tsc -p . && node --test test/*.test.mjs"
@@ -13,5 +15,10 @@
   "devDependencies": {
     "typescript": "^5.6.0"
   },
-  "license": "Apache-2.0"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xGp/scribe.git",
+    "directory": "ts/session-kit"
+  },
+  "homepage": "https://0xgp.github.io/scribe/"
 }
