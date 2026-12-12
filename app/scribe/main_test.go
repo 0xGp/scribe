@@ -178,3 +178,29 @@ func TestGasDefaultsCoverMeasuredUse(t *testing.T) {
 		t.Fatalf("defaults need 30%% headroom over measured gas: grant %d, revoke %d", grantGas, revokeGas)
 	}
 }
+
+// init writes the realms and network it is given, not a fixed template.
+func TestInitConfig(t *testing.T) {
+	c, err := initConfig("local", []string{"gno.land/r/scribe/tavernbank", "../../test/fixtures/foo20"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []RealmConfig{
+		{Pkg: "gno.land/r/scribe/tavernbank", Out: "internal/gno/tavernbank/client.go", Package: "tavernbank"},
+		{Src: "../../test/fixtures/foo20", Out: "internal/gno/foo20/client.go", Package: "foo20"},
+	}
+	if c.Network != "local" || len(c.Realms) != 2 || c.Realms[0] != want[0] || c.Realms[1] != want[1] {
+		t.Fatalf("got %+v", c)
+	}
+	if c, _ := initConfig("onyx", nil); len(c.Realms) != 1 || c.Realms[0].Package != "wugnot" {
+		t.Fatalf("no realm should give the wugnot example: %+v", c)
+	}
+	if _, err := initConfig("onyx", []string{"not a realm"}); err == nil {
+		t.Fatal("a bad realm must fail")
+	}
+	for in, want := range map[string]string{"tavernbank": "tavernbank", "my-realm_v2": "myrealmv2", "2fa": "fa", "--": "realm"} {
+		if got := goPackageName(in); got != want {
+			t.Errorf("goPackageName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

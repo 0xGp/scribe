@@ -1,7 +1,7 @@
 # Scribe
 
 [![CI](https://github.com/0xGp/scribe/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/0xGp/scribe/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-session%20keys-9a4a1c)](https://0xgp.github.io/scribe/)
+[![Website](https://img.shields.io/badge/website-scribe-5fe3b1)](https://0xgp.github.io/scribe/) [![Live demo](https://img.shields.io/badge/live%20demo-session%20keys-9a4a1c)](https://0xgp.github.io/scribe/demo/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/0xGp/scribe.svg)](https://pkg.go.dev/github.com/0xGp/scribe)
 ![Go](https://img.shields.io/badge/go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![npm](https://img.shields.io/badge/npm-scribe--session--kit-CB3837?logo=npm&logoColor=white)
@@ -9,7 +9,7 @@
 
 Typed Go clients, clear signing and dApp session keys for Gno.land realms.
 
-**[Try the live demo →](https://0xgp.github.io/scribe/)** approve one scoped grant, then sign orders with no wallet popup.
+**[See every feature run →](https://0xgp.github.io/scribe/)** · **[Try the live demo →](https://0xgp.github.io/scribe/demo/)** approve one scoped grant, then sign orders with no wallet popup.
 
 - **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
 - **Session kit** (Go + TypeScript): the user approves one scoped grant ("only this realm, up to 5 GNOT a day, for 12 hours"), then the dApp acts without a wallet popup each time. The ERC-7715 idea, on Gno's built-in session keys.
@@ -46,7 +46,7 @@ scribe read    gno.land/r/gnoland/wugnot 'TotalSupply()' 'BalanceOf("g1…")'
 scribe decode tx.json
 
 # Typed Go clients for your project, kept up to date in CI
-scribe init                 # writes scribe.json: network + realms
+scribe init gno.land/r/demo/foo   # writes scribe.json: network + realms
 scribe gen                  # generates every client listed there
 scribe gen --check          # CI: fails if a client is out of date
 scribe gen ./my-realm -o client.go    # or one realm: a folder or gno.land/... path

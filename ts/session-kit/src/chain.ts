@@ -110,7 +110,7 @@ export function encodeTx(tx: Tx): string {
 export interface CallOptions {
   send?: string;        // coins sent with the call, e.g. "1000000ugnot"
   maxDeposit?: string;  // storage deposit cap
-  gasWanted?: number;   // default 2,000,000
+  gasWanted?: number;   // default DEFAULT_SESSION_GAS (3,000,000)
   gasFee?: string;      // default feeFor(gasWanted): chain minimum + 100%; counts against the session's spend limit
   memo?: string;
 }

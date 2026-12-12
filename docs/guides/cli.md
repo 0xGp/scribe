@@ -4,7 +4,7 @@
 scribe inspect    <realm> [--json]                     what a realm can do: calls and queries
 scribe read       <pkg> EXPR [EXPR ...]                read values in one request (= multicall)
 scribe decode     TX.json|- [--registry DIR] [--json]  plain-language preview; exit 3 = danger
-scribe init       [--force]                            write scribe.json
+scribe init       [realm|folder ...] [--net N] [--force]  write scribe.json for those realms
 scribe gen        [<realm>] [-o FILE] [--package NAME] typed Go client; no <realm>: all of scribe.json
 scribe gen        --check                              CI: fail if a client in scribe.json is out of date
 scribe descriptor <realm> [-o FILE]                    starter clear-signing descriptor

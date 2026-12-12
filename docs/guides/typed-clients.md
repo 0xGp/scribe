@@ -7,7 +7,7 @@ Calling a realm with gno's client means building `vm.MsgCall{Func: "Transfer", A
 For a project, list your realms once in `scribe.json` and generate them all:
 
 ```bash
-scribe init          # writes scribe.json; edit its "realms" list
+scribe init gno.land/r/demo/foo --net onyx   # writes scribe.json for that realm (none given: a wugnot example)
 scribe gen           # writes every client listed there
 ```
 

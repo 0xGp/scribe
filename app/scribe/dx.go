@@ -157,25 +157,76 @@ func loadConfig() (*Config, error) {
 	return &c, nil
 }
 
-// runInit writes a starter scribe.json.
+// runInit writes a starter scribe.json: one entry per realm given (a
+// realm path or a source folder), or the wugnot example when none is.
+// --net is saved as the project's network.
+//
+// Errors: scribe.json exists (without --force); a realm argument is not a
+// realm path or folder; --net is not a known network or URL.
 func runInit(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	force := fs.Bool("force", false, "overwrite an existing scribe.json")
-	if err := fs.Parse(args); err != nil {
+	network := fs.String("net", defaultNetwork, "network to save: onyx, mainnet, local or a URL")
+	pos, err := parseInterspersed(fs, args)
+	if err != nil {
 		return err
+	}
+	if _, ok := networks[*network]; !ok && !strings.Contains(*network, "://") {
+		return fmt.Errorf("unknown network %q (use onyx, mainnet, local or a URL)", *network)
 	}
 	if _, err := os.Stat(ConfigFile); err == nil && !*force {
 		return fmt.Errorf("%s already exists (use --force to overwrite)", ConfigFile)
 	}
-	c := Config{Network: defaultNetwork, Realms: []RealmConfig{
-		{Pkg: "gno.land/r/gnoland/wugnot", Out: "internal/gno/wugnot/client.go", Package: "wugnot"},
-	}}
+	c, err := initConfig(*network, pos)
+	if err != nil {
+		return err
+	}
 	b, _ := json.MarshalIndent(c, "", "  ")
 	if err := os.WriteFile(ConfigFile, append(b, '\n'), 0o644); err != nil {
 		return err
 	}
-	fmt.Printf("wrote %s\n\nNext:\n  edit the realms list (\"pkg\" for a deployed realm, \"src\" for a local folder)\n  scribe gen            # generate every client\n  scribe gen --check    # in CI: fail if a client is out of date\n", ConfigFile)
+	next := "  edit the realms list (\"pkg\" for a deployed realm, \"src\" for a local folder)\n"
+	if len(pos) > 0 {
+		next = ""
+	}
+	fmt.Printf("wrote %s (realms: %d, network: %s)\n\nNext:\n%s  scribe gen            # generate every client\n  scribe gen --check    # in CI: fail if a client is out of date\n", ConfigFile, len(c.Realms), c.Network, next)
 	return nil
+}
+
+// initConfig builds the scribe.json for runInit.
+func initConfig(network string, realms []string) (Config, error) {
+	c := Config{Network: network}
+	if len(realms) == 0 {
+		realms = []string{"gno.land/r/gnoland/wugnot"}
+	}
+	for _, arg := range realms {
+		t, err := parseTarget(arg)
+		if err != nil {
+			return Config{}, err
+		}
+		if t.Funcs != "" {
+			return Config{}, fmt.Errorf("%s: init takes a realm path or a source folder, not a qfuncs file", arg)
+		}
+		name := goPackageName(filepath.Base(strings.TrimRight(arg, "/")))
+		rc := RealmConfig{Pkg: t.Pkg, Src: t.Dir, Out: "internal/gno/" + name + "/client.go", Package: name}
+		c.Realms = append(c.Realms, rc)
+	}
+	return c, nil
+}
+
+// goPackageName turns a realm's last path element into a Go package name:
+// lower-case letters and digits only, not starting with a digit.
+func goPackageName(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' && b.Len() > 0 {
+			b.WriteRune(r)
+		}
+	}
+	if b.Len() == 0 {
+		return "realm"
+	}
+	return b.String()
 }
 
 // genAll generates every client listed in cfg. With check, it writes

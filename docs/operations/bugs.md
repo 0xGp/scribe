@@ -9,6 +9,7 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 | [B10](#b10-session-sign-printed-no-transaction-to-broadcast) | `session sign` printed no transaction to broadcast | `app/scribe` | High | Fixed (`fix/live-session-flow`) |
 | [B11](#b11-session-call-gas-default-had-no-headroom) | Session-call gas default had no headroom | TS kit, web demo | Medium | Fixed (`fix/live-session-flow`) |
 | [B12](#b12-gnokey-pipe-in-the-docs-would-broadcast) | `gnokey … \| scribe decode -` in the docs would broadcast | docs | Medium | Fixed (`fix/live-session-flow`) |
+| [B13](#b13-scribe-init-ignored-its-realm-and---net) | `scribe init` ignored its realm and `--net` | `app/scribe` | Medium | Fixed (`feat/landing`) |
 | [B1](#b1-gen---rpc-skipped-every-write-function-on-live-realms) | `gen --rpc` skipped every write function on live realms | `lib/abi` | High | Fixed (`acb595a`) |
 | [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B3](#b3---rpc-examples-used-a-realm-that-is-not-on-onyx) | `--rpc` examples used a realm that is not on Onyx | docs | Medium | Fixed (`acb595a`) |
@@ -18,7 +19,7 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 | [B8](#b8-gateway-errors-showed-as-a-json-parse-error) | Gateway errors showed as a JSON parse error | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B7](#b7-ci-warnings-node-20-actions-no-go-cache) | CI warnings: Node 20 actions, no Go cache | CI | Low | Open |
 | [E1](#e1-onyx-package-checker-is-stale-new-packages-not-served) | Onyx package checker is stale: new packages not served | Onyx (external) | Blocks the Onyx submission check | Open, reported to Gno team |
-| [E2](#e2-onyx-rpc-down) | Onyx RPC down (HTTP 502 on every request) | Onyx (external) | Blocks all Onyx tests | Open (seen 2026-12-12 21:08 UTC) |
+| [E2](#e2-onyx-rpc-down) | Onyx RPC down (HTTP 502 on every request) | Onyx (external) | Blocked all Onyx tests | Recovered (HTTP 200 again on 2026-12-12 ~22:30 UTC) |
 
 ---
 
@@ -45,9 +46,16 @@ B9 to B12 were found on 2026-12-12 by running the whole flow on a local gno v1.8
 - **Symptom:** the docs showed `gnokey maketx call … | scribe decode -`. In gnokey v1.8.1 `-broadcast` is on by default, so that command signs and **sends** the transaction before anyone reads the preview.
 - **Fix:** every example now says `gnokey maketx call … -broadcast=false | scribe decode -`. Verified live: the unsigned transaction decodes, with warnings for admin actions and coins sent.
 
+## B13. `scribe init` ignored its realm and `--net`
+
+- **Found:** 2026-12-12, while recording the landing-page demos.
+- **Symptom:** `scribe init gno.land/r/scribe/tavernbank --net local` wrote the wugnot example with network `onyx`, and said nothing about the ignored arguments. The docs told users to run `scribe init` and then hand-edit the file.
+- **Fix:** `scribe init [realm|folder ...] [--net N]` writes one entry per realm (output `internal/gno/<name>/client.go`, Go package `<name>`) and saves the network; with no realm it still writes the wugnot example. An unknown network or a bad realm argument is an error. Test: `TestInitConfig`. Verified: `init` → `gen` → `gen --check` on the local chain.
+
 ## E2. Onyx RPC down
 
 - **Not a Scribe bug.** On 2026-12-12 at 21:08 UTC, `https://rpc.latest.testnets.gno.land:443` answered HTTP 502 to every request, `/status` included, or timed out after 40 s; `wugnot` reads failed too. Scribe reported it in one line (`node gateway answered HTTP 502 Bad Gateway after 2 tries`).
+- **Recovered:** by about 22:30 UTC `/status` answered HTTP 200 in 1.3 s and `scribe gen` read wugnot again. The package checker (E1) was still stuck, and tavernbank was still `package not found`.
 
 ## B1. `gen --rpc` skipped every write function on live realms
 
