@@ -1,37 +1,84 @@
-# Architecture scaffold
+# Scribe
 
-A starting tree for a new project: folders, docs, and settings. There is no application code and nothing to install.
+Typed Go clients and clear signing for Gno.land realms.
 
-Copy this repo when a project starts. Fill in the docs. Add code only after [docs/SCOPE.md](docs/SCOPE.md) says what is in scope.
+- **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
+- **`scribe decode`** shows a Gno transaction in plain words before you sign it, with warnings for unlimited approvals, arbitrary scripts and broad session keys. It's the Gno take on EIP-712 / ERC-7730 clear signing, and it explains Gno's built-in session keys (Gno's answer to ERC-4337 session keys).
 
-## Start a new project
-
-```bash
-gh repo create my-project --template 0xGp/architecture-scaffold --private --clone
-cd my-project
-git checkout -b dev
-git push -u origin dev
-```
-
-Then rename the product in [AGENTS.md](AGENTS.md) and write the end goal in [docs/SCOPE.md](docs/SCOPE.md).
-
-## How the folders are arranged
+Built for the [Gnome Tavern Hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) (Tool category).
 
 ```text
-app/          interface and API routes, when you add them
-lib/          domain logic, one folder per domain
-db/           schema notes and migrations
-blockchain/   chain setup, when the project needs it
-agents/       one folder per agent: ROLE, TASKS, VERIFICATION
-test/         specs before implementation
-deploy/       where the live app will be hosted
-scripts/      one-off helpers
-docs/         scope, decisions, features, workflow
+$ scribe decode tx.json --registry registry/
+Send 1,000 FOO to g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj  [described]
+   Realm      Foo token (gno.land/r/demo/defi/foo20)
+   Recipient  g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj
+   Amount     1,000 FOO
+Max fee   1 GNOT (gas limit 2000000)
 ```
 
-## How branches are arranged
+## Install
 
-Work never lands on `main` first. Cut a branch from `dev`, open a pull request into `dev`, and merge there. `main` receives `dev` only when you ask for a release.
+```bash
+go install github.com/0xGp/scribe/app/scribe@latest
+```
+
+## Use
+
+```bash
+# Interface of a realm, as JSON
+scribe abi --src ./blockchain/realms/tavernbank
+scribe abi --rpc https://rpc.latest.testnets.gno.land:443 --pkg gno.land/r/demo/defi/foo20
+
+# Typed Go client
+scribe gen --src ./test/fixtures/foo20 --package foo20 --out foo20/client.go
+
+# Starter clear-signing descriptor (review it, then set "verified": true)
+scribe descriptor --src ./blockchain/realms/tavernbank --out registry/tavernbank.json
+
+# Plain-language preview; exit code 3 means "danger"
+scribe decode tx.json --registry registry/
+```
+
+In Go:
+
+```go
+foo := foo20client.New()
+call := foo.Transfer("g1…", 1_000*10_000)        // build
+tx, _ := json.Marshal(map[string]any{"msg": []any{call.Msg(me)}})
+p, _ := clearsign.Decode(tx, reg)                // preview
+fmt.Print(p.Text())
+// sign + broadcast with adapters/gnoclient.CallSafely(...)
+```
+
+## Layout
+
+```text
+app/scribe/             CLI
+lib/abi/                realm interface from source or vm/qfuncs
+lib/rpc/                minimal node client (abci_query)
+lib/codegen/            typed client generator
+lib/runtime/            what generated clients depend on (Call, Query, encoders)
+lib/clearsign/          transaction → plain-language preview, descriptors
+adapters/gnoclient/     bridge to gno's official Go client (separate module)
+registry/               clear-signing descriptors, one per realm
+blockchain/realms/      demo realm (tavernbank)
+examples/               generated clients + end-to-end example test
+test/fixtures/          real foo20 source, sample transactions, qfuncs JSON
+docs/                   scope, architecture, EIP mapping, roadmap, decisions
+agents/  deploy/  scripts/  db/   from the architecture scaffold
+```
+
+Start with [docs/SCOPE.md](docs/SCOPE.md), [docs/architecture.md](docs/architecture.md) and [docs/research/eip-mapping.md](docs/research/eip-mapping.md).
+
+## Test
+
+```bash
+./scripts/check.sh      # gofmt, go vet, go test ./...
+```
+
+## Branches
+
+Work never lands on `main` first. Cut a branch from `dev`, open a pull request into `dev`, and merge there. `main` receives `dev` only on release.
 
 ```text
 ui/<short-slug>   interface
@@ -40,10 +87,4 @@ feat/  fix/  docs/  chore/  test/   everything else
          +-->  dev  -->  main
 ```
 
-## What an agent reads first
-
-1. [AGENTS.md](AGENTS.md)
-2. [docs/SCOPE.md](docs/SCOPE.md)
-3. [docs/architecture.md](docs/architecture.md)
-4. [docs/decisions/](docs/decisions/README.md)
-5. [docs/workflow/](docs/workflow/README.md)
+Project structure from [0xGp/architecture-scaffold](https://github.com/0xGp/architecture-scaffold).

@@ -1,0 +1,53 @@
+{
+  "pkg_path": "gno.land/r/demo/defi/foo20",
+  "name": "Foo token",
+  "verified": true,
+  "addresses": {
+    "g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx": "GovDAO T1 multisig (owner)"
+  },
+  "functions": {
+    "Transfer": {
+      "intent": "Send {amount} to {to}",
+      "params": [
+        { "name": "to", "label": "Recipient", "format": "address" },
+        { "name": "amount", "label": "Amount", "format": "amount", "decimals": 4, "symbol": "FOO" }
+      ]
+    },
+    "Approve": {
+      "intent": "Allow {spender} to spend {amount} from your wallet",
+      "risk": "approval",
+      "params": [
+        { "name": "spender", "label": "Spender", "format": "address" },
+        { "name": "amount", "label": "Allowance", "format": "amount", "decimals": 4, "symbol": "FOO" }
+      ]
+    },
+    "TransferFrom": {
+      "intent": "Move {amount} from {from} to {to}",
+      "params": [
+        { "name": "from", "label": "From", "format": "address" },
+        { "name": "to", "label": "To", "format": "address" },
+        { "name": "amount", "label": "Amount", "format": "amount", "decimals": 4, "symbol": "FOO" }
+      ]
+    },
+    "Faucet": {
+      "intent": "Claim 1,000 free FOO from the faucet",
+      "params": []
+    },
+    "Mint": {
+      "intent": "Create {amount} new FOO for {to}",
+      "risk": "admin",
+      "params": [
+        { "name": "to", "label": "Recipient", "format": "address" },
+        { "name": "amount", "label": "Amount", "format": "amount", "decimals": 4, "symbol": "FOO" }
+      ]
+    },
+    "Burn": {
+      "intent": "Destroy {amount} held by {from}",
+      "risk": "irreversible",
+      "params": [
+        { "name": "from", "label": "Holder", "format": "address" },
+        { "name": "amount", "label": "Amount", "format": "amount", "decimals": 4, "symbol": "FOO" }
+      ]
+    }
+  }
+}

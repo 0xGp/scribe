@@ -1,0 +1,1 @@
+{"msg":[{"@type":"/vm.m_run","caller":"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5","send":"","max_deposit":"","package":{"name":"main","path":"","files":[{"name":"script.gno","body":"package main\nfunc main() { /* ... */ }\n"}]},"max_send":"50000000ugnot"}],"fee":{"gas_wanted":"5000000","gas_fee":"1000000ugnot"},"signatures":null,"memo":""}

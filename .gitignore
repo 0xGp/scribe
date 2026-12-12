@@ -18,3 +18,9 @@ dist/
 # Large media
 *.mp4
 *.pptx
+
+# Go
+/scribe
+/bin/
+*.test
+*.out

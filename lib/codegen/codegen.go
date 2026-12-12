@@ -1,0 +1,231 @@
+// Package codegen writes a typed Go client for a Gno realm, the way abigen
+// writes Go bindings for a Solidity contract.
+//
+// Crossing functions become methods that return a runtime.Call (sign and
+// broadcast it). Other exported functions become methods that return a
+// runtime.Query (read it with vm/qeval). Functions whose parameters cannot be
+// passed to MsgCall are listed as skipped, with the reason.
+package codegen
+
+import (
+	"bytes"
+	"fmt"
+	"go/format"
+	"go/token"
+	"strings"
+	"text/template"
+	"unicode"
+
+	"github.com/0xGp/scribe/lib/abi"
+)
+
+// DefaultRuntimeImport is the import path of the runtime package that
+// generated code depends on.
+const DefaultRuntimeImport = "github.com/0xGp/scribe/lib/runtime"
+
+// Options controls generation.
+type Options struct {
+	Package       string // Go package name of the output; default: last path element
+	RuntimeImport string // default: DefaultRuntimeImport
+}
+
+// Generate returns gofmt-formatted Go source for a client of r.
+//
+// Errors: the template fails, or the output is not valid Go (a bug).
+func Generate(r abi.Realm, opt Options) ([]byte, error) {
+	if opt.Package == "" {
+		opt.Package = goIdent(lastElem(r.PkgPath))
+	}
+	if opt.RuntimeImport == "" {
+		opt.RuntimeImport = DefaultRuntimeImport
+	}
+	data := tmplData{Realm: r, Opt: opt}
+	for _, f := range r.Funcs {
+		m, skip := buildMethod(f)
+		if skip != "" {
+			data.Skipped = append(data.Skipped, skip)
+			continue
+		}
+		data.Methods = append(data.Methods, m)
+	}
+	var buf bytes.Buffer
+	if err := clientTmpl.Execute(&buf, data); err != nil {
+		return nil, fmt.Errorf("codegen: template: %w", err)
+	}
+	out, err := format.Source(buf.Bytes())
+	if err != nil {
+		return buf.Bytes(), fmt.Errorf("codegen: generated code does not parse: %w", err)
+	}
+	return out, nil
+}
+
+type tmplData struct {
+	Realm   abi.Realm
+	Opt     Options
+	Methods []method
+	Skipped []string
+}
+
+type method struct {
+	Name     string
+	Doc      []string
+	GnoSig   string
+	Params   string   // Go parameter list
+	Args     []string // encoded MsgCall args
+	Literals []string // Gno literals for a Query expression
+	Callable bool
+}
+
+func buildMethod(f abi.Func) (method, string) {
+	m := method{Name: f.Name, Callable: f.Crossing, GnoSig: gnoSignature(f)}
+	if f.Doc != "" {
+		m.Doc = strings.Split(f.Doc, "\n")
+	} else if f.Crossing {
+		m.Doc = []string{f.Name + " calls " + f.Name + " on the realm."}
+	} else {
+		m.Doc = []string{f.Name + " reads " + f.Name + " from the realm."}
+	}
+	used := map[string]bool{"c": true, "opts": true, "runtime": true}
+	var params []string
+	for _, p := range f.Params {
+		gt, err := abi.MapType(p.Type)
+		if err != nil {
+			return m, fmt.Sprintf("%s: parameter %s has type %s, which MsgCall cannot pass; call it with MsgRun", f.Name, p.Name, p.Type)
+		}
+		name := safeName(p.Name, used)
+		params = append(params, name+" "+gt.Go)
+		m.Args = append(m.Args, encodeExpr(gt, p.Type, name))
+		m.Literals = append(m.Literals, "runtime.Literal("+name+")")
+	}
+	if f.Crossing {
+		params = append(params, "opts ...runtime.CallOpt")
+	}
+	m.Params = strings.Join(params, ", ")
+	return m, ""
+}
+
+// encodeExpr returns the Go expression that turns a parameter into its
+// MsgCall string, widening small ints to the encoder's type.
+func encodeExpr(gt abi.GoType, gnoType, name string) string {
+	switch gt.Encoder {
+	case "runtime.Int64":
+		if gt.Go != "int64" {
+			return fmt.Sprintf("runtime.Int64(int64(%s))", name)
+		}
+	case "runtime.Uint64":
+		if gt.Go != "uint64" {
+			return fmt.Sprintf("runtime.Uint64(uint64(%s))", name)
+		}
+	}
+	return fmt.Sprintf("%s(%s)", gt.Encoder, name)
+}
+
+func gnoSignature(f abi.Func) string {
+	var ps []string
+	if f.Crossing {
+		ps = append(ps, "cur realm")
+	}
+	for _, p := range f.Params {
+		ps = append(ps, p.Name+" "+p.Type)
+	}
+	sig := fmt.Sprintf("func %s(%s)", f.Name, strings.Join(ps, ", "))
+	if len(f.Results) > 0 {
+		var rs []string
+		for _, r := range f.Results {
+			rs = append(rs, r.Type)
+		}
+		if len(rs) == 1 {
+			sig += " " + rs[0]
+		} else {
+			sig += " (" + strings.Join(rs, ", ") + ")"
+		}
+	}
+	return sig
+}
+
+func safeName(n string, used map[string]bool) string {
+	n = goIdent(n)
+	if token.Lookup(n).IsKeyword() {
+		n += "_"
+	}
+	for used[n] {
+		n += "_"
+	}
+	used[n] = true
+	return n
+}
+
+func goIdent(s string) string {
+	var b strings.Builder
+	for i, r := range s {
+		if unicode.IsLetter(r) || r == '_' || (i > 0 && unicode.IsDigit(r)) {
+			b.WriteRune(r)
+		}
+	}
+	if b.Len() == 0 {
+		return "realm"
+	}
+	return b.String()
+}
+
+func lastElem(p string) string {
+	parts := strings.Split(strings.TrimRight(p, "/"), "/")
+	last := parts[len(parts)-1]
+	// versioned paths like gno.land/r/nt/grc20reg/v0 → grc20reg
+	if len(parts) > 1 && len(last) > 1 && last[0] == 'v' && strings.Trim(last[1:], "0123456789") == "" {
+		return parts[len(parts)-2]
+	}
+	return last
+}
+
+var clientTmpl = template.Must(template.New("client").Funcs(template.FuncMap{
+	"join": strings.Join,
+}).Parse(`// Code generated by scribe from {{.Realm.PkgPath}} ({{.Realm.Source}}). DO NOT EDIT.
+
+// Package {{.Opt.Package}} is a typed client for the Gno realm {{.Realm.PkgPath}}.
+package {{.Opt.Package}}
+
+import "{{.Opt.RuntimeImport}}"
+
+// PkgPath is the realm this client was generated from.
+const PkgPath = "{{.Realm.PkgPath}}"
+
+// Client builds transaction calls and read-only queries for the realm.
+type Client struct {
+	PkgPath string
+}
+
+// New returns a client for the realm at PkgPath.
+func New() *Client { return &Client{PkgPath: PkgPath} }
+
+// At returns a client for the same interface deployed at another path.
+func At(pkgPath string) *Client { return &Client{PkgPath: pkgPath} }
+{{range .Methods}}
+{{- range .Doc}}
+// {{.}}
+{{- end}}
+//
+// Gno: {{.GnoSig}}
+{{- if .Callable}}
+// Returns a call to sign and broadcast (MsgCall).
+func (c *Client) {{.Name}}({{.Params}}) runtime.Call {
+	return runtime.Call{PkgPath: c.PkgPath, Func: "{{.Name}}", Args: []string{ {{- join .Args ", " -}} }}.Apply(opts...)
+}
+{{- else}}
+// Read-only: returns a vm/qeval query.
+func (c *Client) {{.Name}}({{.Params}}) runtime.Query {
+	{{- if .Literals}}
+	return runtime.Query{PkgPath: c.PkgPath, Expr: "{{.Name}}(" {{- range $i, $l := .Literals}}{{if $i}} + ", "{{end}} + {{$l}}{{end}} + ")"}
+	{{- else}}
+	return runtime.Query{PkgPath: c.PkgPath, Expr: "{{.Name}}()"}
+	{{- end}}
+}
+{{- end}}
+{{end}}
+{{- if .Skipped}}
+// Skipped functions:
+{{- range .Skipped}}
+//   - {{.}}
+{{- end}}
+{{- end}}
+`))

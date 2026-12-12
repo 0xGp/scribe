@@ -1,0 +1,1 @@
+{"msg":[{"@type":"/vm.m_call","caller":"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5","send":"5000000ugnot","pkg_path":"gno.land/r/someone/airdrop","func":"Claim","args":["g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"]}],"fee":{"gas_wanted":"3000000","gas_fee":"1000000ugnot"},"signatures":null,"memo":""}
