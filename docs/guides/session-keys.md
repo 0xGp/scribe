@@ -41,7 +41,7 @@ const grant = buildGrant(userAddress, key, {
 const client = await SessionClient.connect({ rpcUrl: RPC_URL, master: userAddress, key });
 const { hash } = await client.call(REALM, "Order", ["ale", "450"]);
 await client.call(REALM, "Order", ["stout", "500"]);       // sequence tracked for you
-// fee: feeFor(gasWanted) by default = chain minimum + 100% (4000ugnot for 2M gas);
+// fee: feeFor(gasWanted) by default = chain minimum + 100% (6000ugnot for the default 3M gas);
 // pass { gasWanted, gasFee } to choose your own
 
 await client.call("gno.land/r/demo/defi/foo20", "Transfer", [to, "1"]);
@@ -68,21 +68,34 @@ grant, err := session.BuildGrant(user, key, session.Policy{
 st, _ := session.ParseAccount(mustQuery(rpc.New(url).QuerySessionAccount(user, key.Address())))
 sig, err := key.GuardedSign(st.AllowPaths, session.SignDoc{
     ChainID: "onyx-1", AccountNumber: st.AccountNumber, Sequence: st.Sequence,
-    GasWanted: 2_000_000, GasFee: fee, Msgs: msgs,
+    GasWanted: 3_000_000, GasFee: fee, Msgs: msgs,
 })
-// fee: session.Fee(2_000_000, price, session.DefaultFeeMargin) = "4000ugnot",
+// fee: session.Fee(3_000_000, price, session.DefaultFeeMargin) = "6000ugnot",
 // price from session.ParseGasPrice(rpc.New(url).QueryGasPrice()) or session.DefaultGasPrice
-// broadcast: adapters/gnoclient.SessionTx(...) + EncodeTx (compiles; live tx NOT VERIFIED)
+// broadcast: adapters/gnoclient.SessionTx(...) + EncodeTx (compiles; the CLI and TS paths below are verified live)
 ```
 
 And from the shell:
 
 ```bash
-scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --period 24h --ttl 12h --key-out session.key --rpc $SCRIBE_RPC_URL
-# prints "fee: 2000ugnot for 1000000 gas (node gas price ...)"; sign the printed grant with gnokey, broadcast it
-scribe session sign order.json --key session.key --rpc $SCRIBE_RPC_URL --master g1…
-scribe session revoke --creator g1… --key session.key
+# 1. grant (once): Scribe writes the grant and the session key; the user signs it with their wallet
+scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --ttl 12h --key-out session.key > grant.json
+gnokey sign -tx-path grant.json -chainid onyx-1 -account-number N -account-sequence S me
+gnokey broadcast grant.json -remote https://rpc.latest.testnets.gno.land:443
+
+# 2. act as the session: build the call unsigned, sign it with the session key, send it
+gnokey maketx call -pkgpath gno.land/r/me/tavernbank -func Order -args ale -args 450 \
+  -gas-wanted 3000000 -gas-fee 6000ugnot -broadcast=false me > order.json
+scribe session sign order.json --key session.key --master g1… > order_signed.json
+gnokey broadcast order_signed.json -remote https://rpc.latest.testnets.gno.land:443
+
+# 3. revoke (the user signs it like the grant)
+scribe session revoke --creator g1… --key session.key > revoke.json
 ```
+
+`session sign` reads the session's account number, sequence and permissions from the node, refuses calls the grant does not cover, and prints the signed transaction. Verified on a local gno v1.8.1 chain: grant, session-signed orders, a call outside the grant refused by Scribe **and** by the chain, revoke, then `unknown session`.
+
+Gas (measured on gno v1.8.1): grant about 1.36M (default 2M), revoke about 0.93M (default 1.5M), a small realm call 1.7M to 2M (session default 3M).
 
 ## Rules worth knowing
 

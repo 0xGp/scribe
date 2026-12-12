@@ -77,7 +77,7 @@ Exit codes: `0` ok, `1` error, `3` danger warning present.
 | Command | Does |
 |---|---|
 | `grant` | creates a session key (seed saved to `--key-out`, mode 0600), prints the unsigned `MsgCreateSession` transaction, and prints the user's preview to stderr. Warns if there's no `--limit`. |
-| `sign` | signs a transaction with the session key after checking it against the session's permissions; reads account number, sequence and permissions from `--rpc`, or takes them from flags. Prints the session signature JSON. |
+| `sign` | signs a transaction with the session key after checking it against the session's permissions; reads account number, sequence and permissions from the node (`--net`/`--rpc`), or takes them from flags. Prints the signed transaction, ready for `gnokey broadcast` (`--sig-only`: just the signature). Build the input with `gnokey maketx call … -broadcast=false`. |
 | `revoke` | prints the unsigned `MsgRevokeSession` for the user to sign. |
 
 Treat the key file like a password.
@@ -100,7 +100,7 @@ Every query Scribe sends only reads, so it retries once when the node doesn't an
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--gas-wanted N` | 1,000,000 (grant), 500,000 (revoke) | gas limit |
+| `--gas-wanted N` | 2,000,000 (grant), 1,500,000 (revoke); measured use 1.36M and 0.93M | gas limit |
 | `--gas-fee COIN` | chain minimum for `--gas-wanted`, plus 100% | fee to pay, e.g. `2000ugnot` |
 | `--rpc URL` | none | read the node's live gas price (`auth/gasprice`); without it, Onyx's 1 ugnot per 1,000 gas |
 

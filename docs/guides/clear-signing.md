@@ -16,7 +16,7 @@ Max fee   1 GNOT (gas limit 2000000)
 scribe decode tx.json                                 # text
 scribe decode tx.json --json                          # for a UI
 # descriptors: built into scribe, plus ./registry if present, plus --registry DIR
-gnokey maketx call … | scribe decode -
+gnokey maketx call … -broadcast=false | scribe decode -   # without the flag gnokey sends it
 ```
 
 Exit code `3` means the preview carries a **danger** warning. Use it to stop automated signing:

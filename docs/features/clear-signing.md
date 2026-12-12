@@ -5,7 +5,7 @@
 ```bash
 scribe decode tx.json                               # text (built-in + ./registry descriptors)
 scribe decode tx.json --json                        # for wallets and UIs
-gnokey maketx call ... | scribe decode -            # stdin
+gnokey maketx call ... -broadcast=false | scribe decode -            # stdin
 ```
 
 Exit status: `0` OK, `1` error, `3` the preview carries a danger warning.

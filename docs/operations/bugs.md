@@ -5,6 +5,10 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 
 | ID | Title | Area | Severity | State |
 |---|---|---|---|---|
+| [B9](#b9-session-grant-and-revoke-ran-out-of-gas) | Session grant and revoke ran out of gas | `app/scribe`, web demo | High | Fixed (`fix/live-session-flow`) |
+| [B10](#b10-session-sign-printed-no-transaction-to-broadcast) | `session sign` printed no transaction to broadcast | `app/scribe` | High | Fixed (`fix/live-session-flow`) |
+| [B11](#b11-session-call-gas-default-had-no-headroom) | Session-call gas default had no headroom | TS kit, web demo | Medium | Fixed (`fix/live-session-flow`) |
+| [B12](#b12-gnokey-pipe-in-the-docs-would-broadcast) | `gnokey … \| scribe decode -` in the docs would broadcast | docs | Medium | Fixed (`fix/live-session-flow`) |
 | [B1](#b1-gen---rpc-skipped-every-write-function-on-live-realms) | `gen --rpc` skipped every write function on live realms | `lib/abi` | High | Fixed (`acb595a`) |
 | [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B3](#b3---rpc-examples-used-a-realm-that-is-not-on-onyx) | `--rpc` examples used a realm that is not on Onyx | docs | Medium | Fixed (`acb595a`) |
@@ -13,9 +17,37 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 | [B6](#b6-getting-started-guide-misses-the-go-path-step) | Getting-started guide misses the Go PATH step | docs | Low | Fixed (`fix/rpc-ux`) |
 | [B8](#b8-gateway-errors-showed-as-a-json-parse-error) | Gateway errors showed as a JSON parse error | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B7](#b7-ci-warnings-node-20-actions-no-go-cache) | CI warnings: Node 20 actions, no Go cache | CI | Low | Open |
-| [E1](#e1-onyx-package-checker-is-stale-new-packages-not-served) | Onyx package checker is stale: new packages not served | Onyx (external) | Blocks live realm tests | Open, reported to Gno team |
+| [E1](#e1-onyx-package-checker-is-stale-new-packages-not-served) | Onyx package checker is stale: new packages not served | Onyx (external) | Blocks the Onyx submission check | Open, reported to Gno team |
+| [E2](#e2-onyx-rpc-down) | Onyx RPC down (HTTP 502 on every request) | Onyx (external) | Blocks all Onyx tests | Open (seen 2026-12-12 21:08 UTC) |
 
 ---
+
+B9 to B12 were found on 2026-12-12 by running the whole flow on a local gno v1.8.1 chain ([local-chain guide](../guides/local-chain.md)), because Onyx was down (E2). Evidence: [test-report.md](test-report.md#live-tests-local-chain-gno-v181).
+
+## B9. Session grant and revoke ran out of gas
+
+- **Symptom:** a grant made with the CLI defaults failed on chain: `out of gas` at 1,108,114 of 1,000,000 gas. A revoke failed the same way: `gas used (622771) exceeds tx's gas wanted (500000)`. Every grant and revoke made with Scribe's defaults would have failed; the web demo asked Adena for the same 1M.
+- **Measured:** grant 1,359,112 to 1,364,464 gas; revoke 934,716 to 934,733.
+- **Fix:** defaults raised to 2,000,000 (grant) and 1,500,000 (revoke), about 47% and 60% headroom; web demo `GRANT_GAS` 2M. `TestGasDefaultsCoverMeasuredUse` fails if a default drops below measured use + 30%.
+
+## B10. `session sign` printed no transaction to broadcast
+
+- **Symptom:** `scribe session sign` printed only `{pub_key, signature, session_addr}`. Nothing said how to turn that into a transaction, and copying the signature into `signatures` without `session_addr` fails with `signature verification failed`: the chain then checks it against the master key.
+- **Fix:** it now prints the whole signed transaction, ready for `gnokey broadcast`, with `session_addr` kept. `--sig-only` prints the bare signature as before. Test: `TestWithSessionSignature`. Verified live: grant, two session-signed orders, revoke, then `unknown session`.
+
+## B11. Session-call gas default had no headroom
+
+- **Symptom:** a tavernbank `Order` used 1,657,569 to 1,988,725 gas; the TS `SessionClient` and the web demo defaulted to 2,000,000, so any slightly heavier call would fail.
+- **Fix:** `DEFAULT_SESSION_GAS = 3_000_000` (exported from `scribe-session-kit/chain`), web demo `ORDER_GAS` 3M. The fee follows (6000ugnot at Onyx's price + 100%).
+
+## B12. gnokey pipe in the docs would broadcast
+
+- **Symptom:** the docs showed `gnokey maketx call … | scribe decode -`. In gnokey v1.8.1 `-broadcast` is on by default, so that command signs and **sends** the transaction before anyone reads the preview.
+- **Fix:** every example now says `gnokey maketx call … -broadcast=false | scribe decode -`. Verified live: the unsigned transaction decodes, with warnings for admin actions and coins sent.
+
+## E2. Onyx RPC down
+
+- **Not a Scribe bug.** On 2026-12-12 at 21:08 UTC, `https://rpc.latest.testnets.gno.land:443` answered HTTP 502 to every request, `/status` included, or timed out after 40 s; `wugnot` reads failed too. Scribe reported it in one line (`node gateway answered HTTP 502 Bad Gateway after 2 tries`).
 
 ## B1. `gen --rpc` skipped every write function on live realms
 

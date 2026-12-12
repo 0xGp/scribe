@@ -38,6 +38,7 @@ Update this table when a file is added or moved.
 | `lib/rpc/batch.go` | Multicall, session account and gas price queries |
 | `lib/rpc/retry_test.go` | Retry, gateway-error and short-error tests |
 | `app/scribe/main_test.go` | CLI tests: flag parsing, targets, networks, scribe.json, gen --check, inspect, built-in registry |
+| `docs/guides/local-chain.md` | How to run the whole flow on a local gno v1.8.1 chain |
 | `app/scribe/dx.go` | CLI: network names (`--net`), positional realm targets, `scribe.json`, `init`, `gen` for all realms and `--check`, `inspect` text |
 | `app/scribe/session.go` | CLI: session grant/sign/revoke, read/multicall |
 | `adapters/gnoclient/session.go` | Session tx building (compiles; live tx NOT VERIFIED) |

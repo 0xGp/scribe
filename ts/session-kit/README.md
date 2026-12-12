@@ -7,7 +7,7 @@ dApp session keys for Gno.land: the user approves one scoped grant, then the dAp
 | `SessionKey` (WebCrypto ed25519, address) | built, tested |
 | `buildGrant`, `buildRevoke`, `allowPaths`, `guard`, `signBytes`, `guardedSign` | built, byte-identical to the Go package |
 | `saveKey`, `loadKey`, `deleteKey` (IndexedDB) | scaffold, untested in a browser |
-| `SessionClient`, `fetchSessionAccount`, `buildSessionTx` (entry `scribe-session-kit/chain`) | built, tested against a fake node; live testnet not yet |
+| `SessionClient`, `fetchSessionAccount`, `buildSessionTx` (entry `scribe-session-kit/chain`) | built; tested against a fake node, and live on a local gno v1.8.1 chain (two session-signed orders accepted, out-of-grant call refused). Default gas `DEFAULT_SESSION_GAS` = 3M |
 | `feeFor` (fee = chain minimum + 100%) | built, same cases as Go |
 | `read`, `inspect`, `resolveRpc`, `NETWORKS` (plain `fetch`, no dependencies) | built; tested against a fake node, live from Node and from a browser page on Onyx |
 | `decode`, `previewText`, `maxLevel`, `registryOf`, `formatCoins` (clear signing, no dependencies) | built; same output as Go on all 25 vector cases; used by the web demo |

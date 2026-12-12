@@ -8,8 +8,8 @@ let registry = {};
 fetch("./registry/tavernbank.json").then((r) => r.json()).then((d) => { registry = registryOf(d); }).catch(() => {});
 
 // Network fees: the chain minimum plus 100% (see feeFor), never a flat 1 GNOT.
-const GRANT_GAS = 1_000_000;
-const ORDER_GAS = 2_000_000;
+const GRANT_GAS = 2_000_000; // a grant used 1.36M gas on a gno v1.8.1 chain
+const ORDER_GAS = 3_000_000; // an Order used up to 1.99M
 
 const $ = (id) => document.getElementById(id);
 const CHAIN_ID = "onyx-1"; // to confirm: docs/questions/open-questions.md #2

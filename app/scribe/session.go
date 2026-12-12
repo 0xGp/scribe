@@ -53,7 +53,7 @@ func sessionGrant(args []string) error {
 	ttl := fs.Duration("ttl", session.DefaultTTL, "how long the session lives")
 	bank := fs.Bool("bank-send", false, "also allow plain coin transfers")
 	keyOut := fs.String("key-out", "session.key", "file to write the session key seed (hex, mode 0600)")
-	fee := addFeeFlags(fs, 1_000_000)
+	fee := addFeeFlags(fs, grantGas)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -102,6 +102,7 @@ func sessionSign(args []string) error {
 	seq := fs.Uint64("sequence", 0, "session sequence (if no --rpc)")
 	var allow multiFlag
 	fs.Var(&allow, "allow", "session allow_paths entry (if no --rpc; repeatable)")
+	sigOnly := fs.Bool("sig-only", false, "print only the session signature, not the signed transaction")
 	addNetFlags(fs)
 	var file string
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
@@ -175,9 +176,43 @@ func sessionSign(args []string) error {
 	if err != nil {
 		return err
 	}
-	b, _ := json.MarshalIndent(sig, "", "  ")
-	fmt.Println(string(b))
+	if *sigOnly {
+		b, _ := json.MarshalIndent(sig, "", "  ")
+		fmt.Println(string(b))
+		return nil
+	}
+	out, err := withSessionSignature(data, sig)
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(out))
 	return nil
+}
+
+// Gas defaults, measured on a gno v1.8.1 chain (2026-12-12): a grant used
+// 1,359,112 gas and a revoke 934,733. The old 1M / 500k defaults ran out.
+const (
+	grantGas  = 2_000_000
+	revokeGas = 1_500_000
+)
+
+// withSessionSignature returns the transaction data with its "signatures"
+// set to the one session signature, ready for `gnokey broadcast`. The
+// signature keeps its session_addr: without it the chain checks the
+// signature against the master key and refuses it.
+//
+// Errors: data is not a JSON object.
+func withSessionSignature(data []byte, sig session.Signature) ([]byte, error) {
+	var tx map[string]json.RawMessage
+	if err := json.Unmarshal(data, &tx); err != nil {
+		return nil, fmt.Errorf("read transaction: %w", err)
+	}
+	s, err := json.Marshal([]session.Signature{sig})
+	if err != nil {
+		return nil, err
+	}
+	tx["signatures"] = s
+	return json.MarshalIndent(tx, "", "  ")
 }
 
 // sessionRevoke prints the unsigned MsgRevokeSession for a saved key.
@@ -185,7 +220,7 @@ func sessionRevoke(args []string) error {
 	fs := flag.NewFlagSet("session revoke", flag.ContinueOnError)
 	keyFile := fs.String("key", "session.key", "session key seed file")
 	creator := fs.String("creator", "", "the address that granted the session")
-	fee := addFeeFlags(fs, 500_000)
+	fee := addFeeFlags(fs, revokeGas)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
