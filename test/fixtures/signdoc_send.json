@@ -1,0 +1,1 @@
+{"account_number":"42","chain_id":"onyx-1","fee":{"amount":[{"amount":"1000000","denom":"ugnot"}],"gas":"100000"},"memo":"","msgs":[{"@type":"/bank.MsgSend","from_address":"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5","to_address":"g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj","amount":"2500000ugnot"}],"sequence":"7"}

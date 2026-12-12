@@ -1,0 +1,1 @@
+{"msg":[{"@type":"/vm.m_call","caller":"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5","send":"","pkg_path":"gno.land/r/demo/defi/foo20","func":"Approve","args":["g1u7y667z64x2h7vc6fmpcprgey4ck233jaww9zq","9223372036854775807"]}],"fee":{"gas_wanted":"2000000","gas_fee":"1000000ugnot"},"signatures":null,"memo":""}

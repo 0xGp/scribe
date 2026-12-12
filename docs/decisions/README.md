@@ -5,3 +5,6 @@ One file per decision. Number them. Status is Proposed or Accepted. Do not reope
 | ID | Title | Status |
 |---|---|---|
 | [000](000-template.md) | How to write a decision | Accepted |
+| [001](001-stdlib-only-core.md) | The core SDK uses only the Go standard library | Accepted |
+| [002](002-calls-vs-queries.md) | Crossing functions become calls; everything else becomes queries | Accepted |
+| [003](003-descriptor-format.md) | Descriptors follow ERC-7730's shape, simplified for Gno | Accepted |

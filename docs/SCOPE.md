@@ -1,20 +1,29 @@
 # SCOPE
 
-Replace this page at the start of the project.
-
 ## End goal
 
-One sentence: what a finished demo shows.
+A Gno developer runs one command to get a typed Go client for any realm, and anyone about to sign a Gno transaction sees in plain words what it does, with warnings for risky patterns. Shown on the Gno.land testnet for the Gnome Tavern Hackathon (deadline 18 Dec 2026, 01:00 UTC).
 
 ## In scope
 
 | # | Item | Where |
 |---|---|---|
-| 1 | | |
+| 1 | Read a realm's interface from its `.gno` source or from the `vm/qfuncs` query | `lib/abi/`, `lib/rpc/` |
+| 2 | Generate a typed Go client: calls for crossing functions, queries for the rest | `lib/codegen/`, `lib/runtime/` |
+| 3 | Decode a transaction or sign document into a plain-language preview | `lib/clearsign/` |
+| 4 | Realm descriptors (ERC-7730 style) and a starter-descriptor generator | `lib/clearsign/descriptor.go`, `registry/` |
+| 5 | Plain-language previews of session-key grants (Gno's built-in delegated keys) | `lib/clearsign/decode.go` |
+| 6 | CLI: `abi`, `gen`, `descriptor`, `decode` | `app/scribe/` |
+| 7 | Bridge to gno's official Go client: preview, confirm, then sign | `adapters/gnoclient/` |
+| 8 | Demo realm deployed on the testnet | `blockchain/realms/tavernbank/` |
 
-## Out of scope
+## Out of scope (for the hackathon)
 
-- 
+- A new signing format. Gno already signs a sorted JSON sign document; the gap is how it's shown, not how it's encoded.
+- A browser wallet or wallet extension UI.
+- Generators for languages other than Go.
+- Storing descriptors on-chain (roadmap).
+- Transaction simulation previews (roadmap).
 
 ## Definition of done
 

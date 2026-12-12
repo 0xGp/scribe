@@ -1,0 +1,54 @@
+{
+  "pkg_path": "gno.land/r/scribe/tavernbank",
+  "name": "tavernbank",
+  "verified": false,
+  "functions": {
+    "AllowPayer": {
+      "intent": "Allow payer: friend {friend}",
+      "params": [
+        {
+          "name": "friend",
+          "label": "Friend",
+          "format": "address"
+        }
+      ]
+    },
+    "Order": {
+      "intent": "Order: item {item}, pennies {pennies}",
+      "params": [
+        {
+          "name": "item",
+          "label": "Item",
+          "format": "raw"
+        },
+        {
+          "name": "pennies",
+          "label": "Pennies",
+          "format": "raw"
+        }
+      ]
+    },
+    "SetMenuOpen": {
+      "intent": "Set menu open: open {open}",
+      "risk": "admin",
+      "params": [
+        {
+          "name": "open",
+          "label": "Open",
+          "format": "bool"
+        }
+      ]
+    },
+    "SettleFor": {
+      "intent": "Settle for: patron {patron}",
+      "risk": "admin",
+      "params": [
+        {
+          "name": "patron",
+          "label": "Patron",
+          "format": "address"
+        }
+      ]
+    }
+  }
+}

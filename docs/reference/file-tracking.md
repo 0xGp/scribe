@@ -5,4 +5,33 @@ Update this table when a file is added or moved.
 | File | What it is |
 |---|---|
 | [AGENTS.md](../../AGENTS.md) | Entry point for agents |
+| [README.md](../../README.md) | Project overview, install, use |
+| [go.mod](../../go.mod) | Core module, standard library only |
 | [docs/SCOPE.md](../SCOPE.md) | Scope lock |
+| [docs/architecture.md](../architecture.md) | Parts, data flow, Gno facts |
+| [docs/diagrams/architecture.md](../diagrams/architecture.md) | Architecture diagram |
+| [docs/research/eip-mapping.md](../research/eip-mapping.md) | Ethereum standards → Gno → Scribe |
+| [docs/ROADMAP.md](../ROADMAP.md) | Versions after the hackathon |
+| [docs/workflow/hackathon-plan.md](../workflow/hackathon-plan.md) | Day-by-day plan and demo script |
+| [docs/features/typed-clients.md](../features/typed-clients.md) | Feature: generator |
+| [docs/features/clear-signing.md](../features/clear-signing.md) | Feature: decoder |
+| [docs/decisions/001-stdlib-only-core.md](../decisions/001-stdlib-only-core.md) | ADR 001 |
+| [docs/decisions/002-calls-vs-queries.md](../decisions/002-calls-vs-queries.md) | ADR 002 |
+| [docs/decisions/003-descriptor-format.md](../decisions/003-descriptor-format.md) | ADR 003 |
+| [docs/operations/README.md](../operations/README.md) | Verification log: test runs, tx hashes |
+| `app/scribe/main.go` | CLI |
+| `lib/abi/abi.go`, `source.go`, `types.go` | Realm interface model, source parser, type mapping |
+| `lib/rpc/rpc.go` | Node client |
+| `lib/codegen/codegen.go` | Client generator |
+| `lib/runtime/runtime.go` | Runtime for generated clients |
+| `lib/clearsign/decode.go`, `descriptor.go`, `coins.go`, `render.go` | Clear signing |
+| `adapters/gnoclient/adapter.go`, `go.mod` | Bridge to gnoclient (NOT VERIFIED until built) |
+| `examples/foo20client/client.go`, `example_test.go` | Generated foo20 client and end-to-end test |
+| `examples/tavernbankclient/client.go` | Generated tavernbank client |
+| `blockchain/realms/tavernbank/tavernbank.gno`, `gnomod.toml` | Demo realm |
+| `registry/foo20.json` | Curated descriptor (verified) |
+| `registry/tavernbank.json` | Generated descriptor (not yet reviewed) |
+| `test/fixtures/foo20/` | Real foo20 source copied from gnolang/gno |
+| `test/fixtures/*.json` | Sample transactions and qfuncs JSON |
+| `test/features/*.md` | Test specs |
+| `scripts/check.sh` | gofmt, vet, tests |
