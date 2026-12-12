@@ -8,7 +8,8 @@
 - [x] Descriptors + starter-descriptor generator; curated foo20 descriptor
 - [x] CLI with exit code 3 on danger
 - [ ] Checked against the live testnet (`scribe abi --rpc`, deploy demo realm)
-- [ ] `adapters/gnoclient` compiled and used for one real transaction
+- [x] `adapters/gnoclient` compiles (gno v1.8.1)
+- [ ] `adapters/gnoclient` used for one real transaction
 - [x] Session kit core, Go + TS, byte-identical (keys, grant, guard, sign bytes)
 - [x] Multicall (JSON-RPC batch reads)
 - [ ] Session sign bytes checked against gnokey; one live session-signed tx

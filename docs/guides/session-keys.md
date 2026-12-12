@@ -68,7 +68,7 @@ sig, err := key.GuardedSign(st.AllowPaths, session.SignDoc{
     ChainID: "onyx-1", AccountNumber: st.AccountNumber, Sequence: st.Sequence,
     GasWanted: 2_000_000, GasFee: "1000000ugnot", Msgs: msgs,
 })
-// broadcast: adapters/gnoclient.SessionTx(...) + EncodeTx (NOT VERIFIED yet)
+// broadcast: adapters/gnoclient.SessionTx(...) + EncodeTx (compiles; live tx NOT VERIFIED)
 ```
 
 And from the shell:
@@ -94,7 +94,7 @@ scribe session revoke --creator g1… --key session.key
 |---|---|
 | Keys, grants, guard, sign bytes (Go + TS, byte-identical) | tested offline |
 | `SessionClient` (TS): encode with tm2-js-client, broadcast | tested against a fake node; **live testnet NOT VERIFIED** |
-| Go broadcast (`adapters/gnoclient`) | written, NOT VERIFIED |
+| Go broadcast (`adapters/gnoclient`) | compiles against gno v1.8.1; live tx NOT VERIFIED |
 | Adena signing the grant | unknown |
 
 Try it in the [live demo](https://0xgp.github.io/scribe/).

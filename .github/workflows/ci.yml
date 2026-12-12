@@ -22,6 +22,22 @@ jobs:
           node-version: "22"
       - run: ./scripts/check.sh
 
+  # The gnoclient bridge is its own module (gno needs Go 1.25.9+), so the
+  # core job never compiles it. Build it here so it can't rot.
+  adapter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adapters/gnoclient
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: adapters/gnoclient/go.mod
+          cache-dependency-path: adapters/gnoclient/go.sum
+      - run: go build ./...
+      - run: go vet ./...
+
   # Publishes the live demo (app/web-demo + the compiled session kit)
   # to GitHub Pages from the dev branch.
   pages:

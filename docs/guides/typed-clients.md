@@ -62,7 +62,7 @@ res, err := scribegno.CallSafely(client, cfg, registry, func(p clearsign.Preview
 }, foo.Transfer(to, amount))
 ```
 
-The adapter is NOT VERIFIED yet: build it once with `cd adapters/gnoclient && go mod tidy && go build ./...`.
+The adapter compiles against gno v1.8.1 (needs Go 1.25.9+) and CI builds it on every push. A real transaction through it is NOT VERIFIED yet.
 
 ## Tips
 
