@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/0xGp/scribe/lib/abi"
 	"github.com/0xGp/scribe/lib/clearsign"
@@ -37,6 +38,8 @@ Usage:
   scribe session sign   TX.json --key FILE (--rpc URL --master ADDR | --account-number N --sequence N --allow ENTRY)
   scribe session revoke --creator ADDR --key FILE
   scribe multicall      --rpc URL --pkg PATH EXPR [EXPR ...]
+
+Commands that talk to a node also take --timeout 30s and -v (full node errors).
 `
 
 func main() {
@@ -62,8 +65,35 @@ func main() {
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "scribe:", err)
+		var qe *rpc.QueryError
+		if errors.As(err, &qe) {
+			if verbose {
+				fmt.Fprintln(os.Stderr, "\nnode answer:\n"+strings.TrimRight(qe.Log, "\n"))
+			} else {
+				fmt.Fprintln(os.Stderr, "(run with -v for the node's full answer)")
+			}
+		}
 		os.Exit(1)
 	}
+}
+
+// Network flags shared by every command that talks to a node.
+var (
+	verbose    bool
+	rpcTimeout = rpc.DefaultTimeout
+)
+
+// addNetFlags adds --timeout and -v (full node errors) to a command.
+func addNetFlags(fs *flag.FlagSet) {
+	fs.DurationVar(&rpcTimeout, "timeout", rpc.DefaultTimeout, "how long one node request may take (retried once on timeout)")
+	fs.BoolVar(&verbose, "v", false, "print the node's full answer when a query fails")
+}
+
+// newRPC returns a node client that uses --timeout.
+func newRPC(url string) *rpc.Client {
+	c := rpc.New(url)
+	c.HTTP.Timeout = rpcTimeout
+	return c
 }
 
 // runRealmCmd loads a realm interface from one of three sources and prints
@@ -76,6 +106,7 @@ func runRealmCmd(cmd string, args []string) error {
 	pkg := fs.String("pkg", "", "realm path, e.g. gno.land/r/demo/defi/foo20")
 	out := fs.String("out", "", "output file (default stdout)")
 	pkgName := fs.String("package", "", "Go package name for gen")
+	addNetFlags(fs)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -118,7 +149,7 @@ func loadRealm(src, funcs, rpcURL, pkg string) (abi.Realm, error) {
 		if pkg == "" {
 			return abi.Realm{}, errors.New("--rpc needs --pkg")
 		}
-		b, err := rpc.New(rpcURL).QueryFuncs(pkg)
+		b, err := newRPC(rpcURL).QueryFuncs(pkg)
 		if err != nil {
 			return abi.Realm{}, err
 		}

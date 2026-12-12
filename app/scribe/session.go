@@ -102,6 +102,7 @@ func sessionSign(args []string) error {
 	seq := fs.Uint64("sequence", 0, "session sequence (if no --rpc)")
 	var allow multiFlag
 	fs.Var(&allow, "allow", "session allow_paths entry (if no --rpc; repeatable)")
+	addNetFlags(fs)
 	var file string
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		file, args = args[0], args[1:]
@@ -117,7 +118,7 @@ func sessionSign(args []string) error {
 		return err
 	}
 	if *rpcURL != "" {
-		raw, err := rpc.New(*rpcURL).QuerySessionAccount(*master, key.Address())
+		raw, err := newRPC(*rpcURL).QuerySessionAccount(*master, key.Address())
 		if err != nil {
 			return err
 		}
@@ -206,6 +207,7 @@ type feeFlags struct {
 }
 
 func addFeeFlags(fs *flag.FlagSet, defaultGas int64) feeFlags {
+	addNetFlags(fs)
 	return feeFlags{
 		gasWanted: fs.Int64("gas-wanted", defaultGas, "gas limit for the transaction"),
 		gasFee:    fs.String("gas-fee", "", "fee to pay, e.g. 2000ugnot (default: chain minimum for --gas-wanted, plus 100%)"),
@@ -223,7 +225,7 @@ func (f feeFlags) resolve() (map[string]any, error) {
 	if fee == "" {
 		price, from := session.DefaultGasPrice, "default gas price (Onyx)"
 		if *f.rpcURL != "" {
-			raw, err := rpc.New(*f.rpcURL).QueryGasPrice()
+			raw, err := newRPC(*f.rpcURL).QueryGasPrice()
 			if err != nil {
 				return nil, fmt.Errorf("read gas price: %w", err)
 			}
@@ -240,6 +242,26 @@ func (f feeFlags) resolve() (map[string]any, error) {
 	}
 	fmt.Fprintf(os.Stderr, "fee: %s for %d gas (%s)\n", fee, *f.gasWanted, source)
 	return map[string]any{"gas_wanted": strconv.FormatInt(*f.gasWanted, 10), "gas_fee": fee}, nil
+}
+
+// parseInterspersed parses flags that may come before, between or after the
+// positional arguments (Go's flag package stops at the first positional),
+// so `multicall --rpc U --pkg P 'A()' -v` works. "--" ends the flags.
+func parseInterspersed(fs *flag.FlagSet, args []string) ([]string, error) {
+	var pos []string
+	for {
+		if err := fs.Parse(args); err != nil {
+			return nil, err
+		}
+		args = fs.Args()
+		if len(args) == 0 {
+			return pos, nil
+		}
+		if args[0] == "--" {
+			return append(pos, args[1:]...), nil
+		}
+		pos, args = append(pos, args[0]), args[1:]
+	}
 }
 
 func loadKey(path string) (*session.Key, error) {
@@ -260,23 +282,29 @@ func runMulticall(args []string) error {
 	fs := flag.NewFlagSet("multicall", flag.ContinueOnError)
 	rpcURL := fs.String("rpc", "", "node RPC URL")
 	pkg := fs.String("pkg", "", "realm path")
-	if err := fs.Parse(args); err != nil {
+	addNetFlags(fs)
+	exprs, err := parseInterspersed(fs, args)
+	if err != nil {
 		return err
 	}
-	if *rpcURL == "" || *pkg == "" || fs.NArg() == 0 {
+	if *rpcURL == "" || *pkg == "" || len(exprs) == 0 {
 		return errors.New("multicall needs --rpc, --pkg and at least one expression")
 	}
-	qs := make([]runtime.Query, fs.NArg())
-	for i, e := range fs.Args() {
+	qs := make([]runtime.Query, len(exprs))
+	for i, e := range exprs {
 		qs[i] = runtime.Query{PkgPath: *pkg, Expr: e}
 	}
-	res, err := rpc.New(*rpcURL).QEvalMany(qs)
+	res, err := newRPC(*rpcURL).QEvalMany(qs)
 	if err != nil {
 		return err
 	}
 	for _, r := range res {
 		if r.Err != nil {
 			fmt.Printf("%s\n  error: %v\n", r.Query.Expr, r.Err)
+			var qe *rpc.QueryError
+			if verbose && errors.As(r.Err, &qe) {
+				fmt.Printf("  node answer:\n    %s\n", strings.ReplaceAll(strings.TrimRight(qe.Log, "\n"), "\n", "\n    "))
+			}
 		} else {
 			fmt.Printf("%s\n  %s\n", r.Query.Expr, strings.TrimSpace(r.Value))
 		}
