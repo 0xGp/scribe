@@ -11,5 +11,6 @@ Evidence for VERIFIED claims: test runs, transaction hashes, links.
 | 2026-12-12 | TS `SessionClient` vs a fake node: tx decodes with tm2-js-client, signature verifies over the right sequence, out-of-scope and expired calls never sent | VERIFIED offline | `ts/session-kit/test/chain.test.mjs` |
 | — | Session sign bytes vs gnokey; live session-signed tx | NOT VERIFIED | needs testnet |
 | — | `scribe abi --rpc` against the live testnet | NOT VERIFIED | testnet RPC unreachable from the build environment |
-| — | `adapters/gnoclient` build and one real transaction | NOT VERIFIED | needs Go 1.25.9 + module download |
+| 2026-12-12 | `adapters/gnoclient` compiles and vets against gno v1.8.1 (Go 1.27.5) | VERIFIED build | `go build ./... && go vet ./...` in `adapters/gnoclient`; CI job `adapter` |
+| — | `adapters/gnoclient` one real transaction | NOT VERIFIED | needs testnet + funded key |
 | — | `tavernbank` `gno test` + deploy | NOT VERIFIED | needs gno toolchain |

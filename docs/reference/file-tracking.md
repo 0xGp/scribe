@@ -23,7 +23,7 @@ Update this table when a file is added or moved.
 | `lib/session/key.go`, `bech32.go`, `grant.go`, `sign.go`, `account.go` | Session kit (Go) |
 | `lib/rpc/batch.go` | Multicall, session account queries |
 | `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |
-| `adapters/gnoclient/session.go` | Session tx building (NOT VERIFIED) |
+| `adapters/gnoclient/session.go` | Session tx building (compiles; live tx NOT VERIFIED) |
 | `ts/session-kit/` | Session kit (TS): `src/*.ts`; `src/chain.ts` = `SessionClient` (entry `scribe-session-kit/chain`); tests `test/vector.test.mjs`, `test/chain.test.mjs` |
 | `docs/guides/*.md` | Developer guides: getting started, typed clients, clear signing, session keys, multicall, CLI |
 | `lib/*/example_test.go` | Runnable Go usage examples (shown on pkg.go.dev) |
@@ -39,7 +39,7 @@ Update this table when a file is added or moved.
 | `lib/codegen/codegen.go` | Client generator |
 | `lib/runtime/runtime.go` | Runtime for generated clients |
 | `lib/clearsign/decode.go`, `descriptor.go`, `coins.go`, `render.go` | Clear signing |
-| `adapters/gnoclient/adapter.go`, `go.mod` | Bridge to gnoclient (NOT VERIFIED until built) |
+| `adapters/gnoclient/adapter.go`, `go.mod`, `go.sum` | Bridge to gnoclient (compiles against gno v1.8.1) |
 | `examples/foo20client/client.go`, `example_test.go` | Generated foo20 client and end-to-end test |
 | `examples/tavernbankclient/client.go` | Generated tavernbank client |
 | `blockchain/realms/tavernbank/tavernbank.gno`, `gnomod.toml` | Demo realm |

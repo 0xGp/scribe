@@ -2,11 +2,11 @@
 
 Bridge from Scribe to gno's official Go client. Separate module so the core stays dependency-free.
 
-Status: **NOT VERIFIED**: written against gnoclient's API at gno commit a9d308e, not compiled yet.
+Status: compiles and vets against `github.com/gnolang/gno v1.8.1` (checked 2026-12-12, Go 1.27.5; CI job `adapter`). A real transaction through it is **NOT VERIFIED**.
 
 ```bash
 cd adapters/gnoclient
-go mod tidy        # needs Go 1.25.9+
+go mod download    # needs Go 1.25.9+
 go build ./...
 ```
 
