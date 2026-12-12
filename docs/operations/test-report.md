@@ -30,6 +30,8 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | Session kit, TS (`ts/session-kit`) | 10 tests: same address, public key, grant, sign bytes and signature as Go; guard refuses what the chain refuses; `SessionClient` vs a fake node (tx decodes with tm2-js-client, out-of-scope and expired calls never sent, refused broadcast re-reads the session) | 13/13 pass (adds fee tests) |
 | Session fees (`lib/session/fee.go`, `ts/session-kit/src/fee.ts`) | `TestFee`, `TestParseGasPrice`; TS `same fees as Go`, `refuses bad input`, `explicit fee and gas override the default` | Pass ([B4](bugs.md#b4-session-commands-overpay-fees-about-1000x) fix) |
 | Multicall (`lib/rpc`) | `TestQEvalMany` (fake batch node), `ExampleClient_QEvalMany` | Pass |
+| RPC retry and errors (`lib/rpc`) | `TestRetryOnTimeout`, `TestRetriesRunOut`, `TestNoRetryOnRefusal`, `TestBatchRetryOnTimeout`, `TestRetryOnBadGateway`, `TestBadGatewayRunsOut`, `TestHTTPErrorNotJSON`, `TestQueryErrorIsShort`, `TestShortLog` | Pass ([B2](bugs.md#b2-rpc-requests-timed-out-on-onyx), [B5](bugs.md#b5-node-errors-print-a-full-stack-trace), [B8](bugs.md#b8-gateway-errors-showed-as-a-json-parse-error) fixes) |
+| CLI (`app/scribe`) | `TestParseInterspersed` (flags after multicall expressions) | Pass |
 | gnoclient adapter | `go build ./... && go vet ./...` against gno v1.8.1 | Compiles; no tests of its own |
 | CI on GitHub | run [48981275499](https://github.com/0xGp/scribe/actions/runs/48981275499): jobs `test`, `adapter`, `pages` | All pass (warnings: [B7](bugs.md#b7-ci-warnings-node-20-actions-no-go-cache)) |
 
@@ -38,12 +40,12 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | Feature | What was run | Result |
 |---|---|---|
 | `scribe abi --rpc` | `r/sys/users`, `r/gov/dao`, `r/gnoland/blog`, `r/sys/names`, `r/gnoland/wugnot` | Pass: interfaces read |
-| `scribe abi --rpc`, missing realm | `r/demo/defi/foo20`, `r/demo/foo20`, `r/demo/boards`, `r/demo/wugnot` | Correctly reports `package not found` (output too long: [B5](bugs.md#b5-node-errors-print-a-full-stack-trace)) |
+| `scribe abi --rpc`, missing realm | `r/demo/defi/foo20`, `r/demo/foo20`, `r/demo/boards`, `r/demo/wugnot` | Reports `package not found` in one line (was 20+ lines before the [B5](bugs.md#b5-node-errors-print-a-full-stack-trace) fix) |
 | `scribe gen --rpc` | wugnot | **Failed first:** 5 write functions skipped ([B1](bugs.md#b1-gen---rpc-skipped-every-write-function-on-live-realms)). After the fix: 9 functions, 0 skipped, compiles; `Transfer` builds a valid `vm.m_call` |
 | `scribe multicall` | wugnot `TotalSupply()`, `BalanceOf(<addr>)`, `Render("")` in one batch | Pass: 3 answers in 0.93 s |
 | Gas price | `auth/gasprice` query; `scribe session grant --rpc` | Node answers `{"gas":"1000","price":"1ugnot"}`; grant fee 2000 ugnot for 1M gas |
 | Batch support | raw JSON-RPC batch of 2 `vm/qeval` queries | Node accepts batches |
-| Node speed | repeated queries | Sometimes over 15 s ([B2](bugs.md#b2-rpc-requests-timed-out-on-onyx)); timeout raised to 30 s |
+| Node speed | repeated queries | Sometimes over 15 s, sometimes HTTP 502 ([B2](bugs.md#b2-rpc-requests-timed-out-on-onyx), [B8](bugs.md#b8-gateway-errors-showed-as-a-json-parse-error)); now 30 s timeout and one retry. 3 rounds of `abi` + `multicall` after the fix: all answered |
 | Deploy demo realm | `gnokey maketx addpkg` tavernbank | On chain, `success:true` ([transactions.md](transactions.md)) |
 | Read deployed realm | `scribe abi --rpc`, `multicall` on tavernbank | **Blocked:** Onyx has not enabled the package yet ([E1](bugs.md#e1-onyx-package-checker-is-stale-new-packages-not-served)) |
 

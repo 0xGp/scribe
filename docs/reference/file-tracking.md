@@ -30,6 +30,8 @@ Update this table when a file is added or moved.
 | `lib/session/fee.go` | Network fee from gas price (chain minimum + margin) |
 | `ts/session-kit/src/fee.ts` | Same fee rule for the TS kit (`feeFor`) |
 | `lib/rpc/batch.go` | Multicall, session account and gas price queries |
+| `lib/rpc/retry_test.go` | Retry, gateway-error and short-error tests |
+| `app/scribe/main_test.go` | CLI tests (flag parsing) |
 | `app/scribe/session.go` | CLI: session grant/sign/revoke, multicall |
 | `adapters/gnoclient/session.go` | Session tx building (compiles; live tx NOT VERIFIED) |
 | `ts/session-kit/` | Session kit (TS): `src/*.ts`; `src/chain.ts` = `SessionClient` (entry `scribe-session-kit/chain`); tests `test/vector.test.mjs`, `test/chain.test.mjs` |

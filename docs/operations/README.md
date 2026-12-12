@@ -22,6 +22,7 @@ Evidence for VERIFIED claims: test runs, transaction hashes, links.
 | 2026-12-12 | Live nodes spell the `realm` type as its sealed interface, so `scribe gen --rpc` skipped every crossing (write) function. Fixed in `abi.IsRealmType` | VERIFIED live + offline | `TestFromQFuncsLiveRealmType` (fixture `test/fixtures/qfuncs_wugnot_onyx.json`); live wugnot client: 9 functions, 0 skipped |
 | 2026-12-12 | `scribe multicall` on Onyx: 3 wugnot reads in one batch | VERIFIED live | 0.9 s; node accepts JSON-RPC batches |
 | 2026-12-12 | Onyx sometimes answers in over 15 s; RPC client timeout raised to 30 s | VERIFIED live | earlier runs failed with `Client.Timeout exceeded` |
+| 2026-12-12 | RPC retries once on timeout and on HTTP 502/503/504; `--timeout` and `-v` flags; node errors shown in one line (bugs B2, B5, B8) | VERIFIED offline + live | `lib/rpc/retry_test.go`; live `abi`/`multicall` on Onyx, 3 rounds, all answered |
 | 2026-12-12 | `adapters/gnoclient` compiles and vets against gno v1.8.1 (Go 1.27.5) | VERIFIED build | `go build ./... && go vet ./...` in `adapters/gnoclient`; CI job `adapter` |
 | — | `adapters/gnoclient` one real transaction | NOT VERIFIED | needs testnet + funded key |
 | 2026-12-12 | `tavernbank` deployed to Onyx as `gno.land/r/g1tdw9evet6kts0xjg499tvknwaxz4zzqqugjyxf/tavernbank` (gnokey addpkg) | VERIFIED on chain | tx `7dd003067289e0658456be50b518b54f8089703177f8ced0f8f5e71aae082329`, height 1810196, `success:true`, gas 5,164,413 |

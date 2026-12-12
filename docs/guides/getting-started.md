@@ -9,6 +9,16 @@ scribe help
 
 Needs Go 1.22+. The CLI has no other dependencies.
 
+### `command not found` after `go install`?
+
+`go install` puts programs in `$(go env GOPATH)/bin`, usually `~/go/bin`, which is not on a fresh macOS or Linux PATH. Add it once:
+
+```bash
+echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc    # bash: ~/.bashrc
+```
+
+Terminal tabs opened before this keep the old PATH: run `source ~/.zshrc` there, or open a new tab.
+
 ## Go library
 
 ```bash
@@ -41,10 +51,28 @@ Not published to npm yet. Until it is: `cd ts/session-kit && npm install && npm 
 
 ## Network
 
-The hackathon runs on the Gno.land testnet:
+The hackathon runs on Onyx, the Gno.land testnet ([network list](https://docs.gno.land/resources/gnoland-networks)):
 
 ```bash
-export SCRIBE_RPC_URL=https://rpc.latest.testnets.gno.land:443
+export SCRIBE_RPC_URL=https://rpc.latest.testnets.gno.land:443   # always the current testnet
 ```
 
-Chain ID: `onyx-1` (to confirm on the official docs).
+Chain ID: `onyx-1`. Public nodes are sometimes slow: Scribe waits 30 s per request and retries once; raise it with `--timeout 60s`. Add `-v` to see a node's full error.
+
+## A testnet key (gnokey)
+
+Sending transactions (deploying a realm, granting a session) needs a key. Use gno's `gnokey`:
+
+```bash
+go install github.com/gnolang/gno/gno.land/cmd/gnokey@latest   # then the PATH step above
+gnokey add dev          # asks for a password, prints a mnemonic: write it down offline, never share it
+gnokey list             # your g1... address
+```
+
+Get test GNOT at https://faucet.gno.land (pick Onyx), then check it arrived:
+
+```bash
+gnokey query bank/balances/<g1 address> -remote $SCRIBE_RPC_URL
+```
+
+On Onyx: the fee must be at least 1 ugnot per 1,000 gas (`-gas-fee` ≥ `-gas-wanted` / 1000), you deploy under `gno.land/r/<g1 address>/...`, and a new package is served only after it shows **Passed** at https://gpas.onyx.testnets.gno.land.

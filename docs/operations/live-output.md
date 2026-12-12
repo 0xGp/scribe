@@ -98,10 +98,48 @@ Render("")
 real 0.93
 ```
 
+## Short errors (B5)
+
+After the fix:
+
+```text
+$ scribe abi --rpc $R --pkg gno.land/r/demo/defi/foo20
+scribe: rpc: query vm/qfuncs failed: package not found: gno.land/r/demo/defi/foo20
+(run with -v for the node's full answer)
+
+$ scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSupply()' 'Nope()'
+TotalSupply()
+  (2866652509 int64)
+Nope()
+  error: rpc: query vm/qeval failed: VM panic: gno.land/r/gnoland/wugnot:0:0: name Nope not declared
+```
+
+## Gateway errors (B8)
+
+Six raw requests to the node, one after another:
+
+```text
+try 1: HTTP 502 text/html 1.75s        502 Bad Gateway
+try 2: HTTP 502 text/html 0.74s        502 Bad Gateway
+try 3: HTTP 000  35.00s                (no answer)
+try 4: HTTP 000  35.01s                (no answer)
+try 5: HTTP 200 application/json 18.87s
+try 6: HTTP 200 application/json 0.77s
+```
+
+Before the fix Scribe showed: `rpc: decode answer: invalid character '<' looking for beginning of value`.
+
 ## Timeouts (before the 30 s change)
 
 ```text
 scribe: rpc: Post "https://rpc.latest.testnets.gno.land:443": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+```
+
+After B2 (with a deliberately tiny timeout):
+
+```text
+$ scribe abi --rpc $R --pkg gno.land/r/gnoland/wugnot --timeout 1ms
+scribe: rpc: node did not answer in 1ms, timed out after 2 tries (raise --timeout): Post "https://rpc.latest.testnets.gno.land:443": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
 ```
 
 ## Deploy attempts

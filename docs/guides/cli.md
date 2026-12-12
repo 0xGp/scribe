@@ -45,6 +45,15 @@ Treat the key file like a password.
 
 Runs every `EXPR` against `--pkg` in one batched request; prints each value or error.
 
+## Network flags (abi, gen, descriptor with --rpc; multicall; session)
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--timeout D` | `30s` | how long one node request may take |
+| `-v` | off | when a query fails, also print the node's full answer (stack trace included) |
+
+Every query Scribe sends only reads, so it retries once when the node doesn't answer in time or its gateway fails (HTTP 502, 503, 504). A node that refuses a query (for example `package not found`) is not retried; Scribe prints that refusal as one line. For `multicall`, flags may also come after the expressions.
+
 ## Fee flags (session grant, session revoke)
 
 | Flag | Default | Meaning |

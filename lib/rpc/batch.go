@@ -1,7 +1,6 @@
 package rpc
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -40,9 +39,9 @@ func (c *Client) QEvalMany(queries []runtime.Query) ([]Result, error) {
 		}
 	}
 	body, _ := json.Marshal(reqs)
-	resp, err := c.HTTP.Post(c.URL, "application/json", bytes.NewReader(body))
+	resp, err := c.post(body)
 	if err != nil {
-		return nil, fmt.Errorf("rpc: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 

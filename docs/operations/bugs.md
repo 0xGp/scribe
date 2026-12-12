@@ -6,11 +6,12 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 | ID | Title | Area | Severity | State |
 |---|---|---|---|---|
 | [B1](#b1-gen---rpc-skipped-every-write-function-on-live-realms) | `gen --rpc` skipped every write function on live realms | `lib/abi` | High | Fixed (`acb595a`) |
-| [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Mitigated (`acb595a`), follow-up open |
+| [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B3](#b3---rpc-examples-used-a-realm-that-is-not-on-onyx) | `--rpc` examples used a realm that is not on Onyx | docs | Medium | Fixed (`acb595a`) |
 | [B4](#b4-session-commands-overpay-fees-about-1000x) | Session commands overpay fees about 1000x | `app/scribe`, TS kit, web demo | Medium | Fixed (`fix/session-fees`) |
-| [B5](#b5-node-errors-print-a-full-stack-trace) | Node errors print a full stack trace | `lib/rpc` | Low | Open |
-| [B6](#b6-getting-started-guide-misses-the-go-path-step) | Getting-started guide misses the Go PATH step | docs | Low | Open |
+| [B5](#b5-node-errors-print-a-full-stack-trace) | Node errors print a full stack trace | `lib/rpc` | Low | Fixed (`fix/rpc-ux`) |
+| [B6](#b6-getting-started-guide-misses-the-go-path-step) | Getting-started guide misses the Go PATH step | docs | Low | Fixed (`fix/rpc-ux`) |
+| [B8](#b8-gateway-errors-showed-as-a-json-parse-error) | Gateway errors showed as a JSON parse error | `lib/rpc` | Medium | Fixed (`fix/rpc-ux`) |
 | [B7](#b7-ci-warnings-node-20-actions-no-go-cache) | CI warnings: Node 20 actions, no Go cache | CI | Low | Open |
 | [E1](#e1-onyx-package-checker-is-stale-new-packages-not-served) | Onyx package checker is stale: new packages not served | Onyx (external) | Blocks live realm tests | Open, reported to Gno team |
 
@@ -31,7 +32,8 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 - **Symptom:** some `scribe abi --rpc` and `scribe multicall` runs failed with `context deadline exceeded (Client.Timeout exceeded while awaiting headers)`. The same request often worked a few seconds later, in under 1 s.
 - **Cause:** the public node sometimes takes more than 15 s to answer; the client timeout was 15 s.
 - **Mitigation:** timeout raised to 30 s in `rpc.New` (`lib/rpc/rpc.go`).
-- **Still open:** no retry and no `--timeout` flag. Proposed: one retry on timeout for read-only queries, and a `--timeout` flag on `abi`, `gen` and `multicall`.
+- **Fix:** `rpc.Client` retries once (`Retries`, default 1) when a request times out; every query it sends only reads, so that is safe. `abi`, `gen`, `descriptor`, `multicall` and the `session` commands take `--timeout` (default 30 s). When all tries time out the message says so: `node did not answer in 30s, timed out after 2 tries (raise --timeout)`.
+- **Tests:** `TestRetryOnTimeout`, `TestRetriesRunOut`, `TestNoRetryOnRefusal`, `TestBatchRetryOnTimeout` (`lib/rpc/retry_test.go`). Live: `--timeout 1ms` fails clearly after 2 tries; normal runs pass.
 
 ## B3. `--rpc` examples used a realm that is not on Onyx
 
@@ -55,12 +57,20 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 ## B5. Node errors print a full stack trace
 
 - **Symptom:** when the node refuses a query (for example `package not found`), Scribe prints the node's whole error, including 20+ lines of Go stack trace from inside the node.
-- **Proposed fix:** print the first `Msg Traces` line (for example `package not found: gno.land/r/…`) and keep the full text behind a `-v` flag.
+- **Fix:** a node refusal is now an `rpc.QueryError` whose message is the first trace line (`rpc: query vm/qfuncs failed: package not found: gno.land/r/demo/defi/foo20`), with the node's trailing `:` trimmed; the full answer is in its `Log`. The CLI prints the short line plus "(run with -v for the node's full answer)"; `-v` prints it all. In `multicall` each failed expression gets its own short error and the others still answer.
+- **Tests:** `TestQueryErrorIsShort`, `TestShortLog` (real Onyx logs: missing package, insufficient fees, VM panic). Live: checked on Onyx (see [live-output.md](live-output.md#short-errors-b5)).
 
 ## B6. Getting-started guide misses the Go PATH step
 
 - **Symptom:** after `go install …/gnokey@latest` (or `go install …/scribe@latest`), the shell says `command not found`. Go installs to `~/go/bin`, which is not on a default macOS PATH.
-- **Proposed fix:** add to `docs/guides/getting-started.md`: `export PATH="$HOME/go/bin:$PATH"` in `~/.zshrc`, and how to install gnokey.
+- **Fix:** `docs/guides/getting-started.md` now has a "`command not found` after `go install`?" section (add `~/go/bin` to PATH; old tabs need `source ~/.zshrc`), a gnokey section (install, `gnokey add`, faucet, balance check), and the Onyx rules learned here: minimum fee, address namespace, gpas "Passed".
+
+## B8. Gateway errors showed as a JSON parse error
+
+- **Found:** 2026-12-12, while checking B2 live. Six requests to Onyx: two answered `502 Bad Gateway` (an HTML page), two did not answer within 35 s, one took 18.9 s, one 0.8 s.
+- **Symptom:** Scribe printed `rpc: decode answer: invalid character '<' looking for beginning of value`, which hides the real problem.
+- **Fix:** HTTP 502, 503 and 504 are retried like timeouts (after a 1 s pause). If they persist: `node gateway answered HTTP 502 Bad Gateway after 2 tries; the node may be down or overloaded, try again later`. Any other HTTP error with a non-JSON body is reported as `node answered HTTP 403 Forbidden, not JSON-RPC` and not retried.
+- **Tests:** `TestRetryOnBadGateway`, `TestBadGatewayRunsOut`, `TestHTTPErrorNotJSON`.
 
 ## B7. CI warnings: Node 20 actions, no Go cache
 
