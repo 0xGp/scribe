@@ -15,6 +15,7 @@ import { GnoJSONRPCProvider, MsgCall, MsgSend } from "@gnolang/gno-js-client";
 import { Tx, TransactionEndpoint } from "@gnolang/tm2-js-client";
 import type { SessionKey } from "./key.js";
 import { guard, guardedSign, type Msg, type SessionSignature, type SignDoc } from "./session.js";
+import { feeFor } from "./fee.js";
 
 /** The node calls this module needs; GnoJSONRPCProvider satisfies it. */
 export interface ChainProvider {
@@ -110,7 +111,7 @@ export interface CallOptions {
   send?: string;        // coins sent with the call, e.g. "1000000ugnot"
   maxDeposit?: string;  // storage deposit cap
   gasWanted?: number;   // default 2,000,000
-  gasFee?: string;      // default "1000000ugnot"; counts against the session's spend limit
+  gasFee?: string;      // default feeFor(gasWanted): chain minimum + 100%; counts against the session's spend limit
   memo?: string;
 }
 
@@ -127,13 +128,13 @@ export class SessionClient {
     private readonly provider: ChainProvider,
     readonly master: string,
     readonly key: SessionKey,
-    private readonly defaults: { gasWanted: number; gasFee: string } = { gasWanted: 2_000_000, gasFee: "1000000ugnot" },
+    private readonly defaults: { gasWanted: number; gasFee?: string } = { gasWanted: 2_000_000 },
   ) {}
 
   /** Connects to a node with gno-js-client's JSON-RPC provider. */
   static async connect(o: { rpcUrl: string; master: string; key: SessionKey; gasWanted?: number; gasFee?: string }): Promise<SessionClient> {
     const provider = (await GnoJSONRPCProvider.create(o.rpcUrl)) as unknown as ChainProvider;
-    return new SessionClient(provider, o.master, o.key, { gasWanted: o.gasWanted ?? 2_000_000, gasFee: o.gasFee ?? "1000000ugnot" });
+    return new SessionClient(provider, o.master, o.key, { gasWanted: o.gasWanted ?? 2_000_000, gasFee: o.gasFee });
   }
 
   /** Re-reads the session from the chain (permissions, sequence, expiry). */
@@ -163,9 +164,10 @@ export class SessionClient {
     }
     for (const m of msgs) guard(st.allowPaths, m); // before any network call
     this.chainId ??= (await this.provider.getStatus()).node_info.network;
+    const gasWanted = o.gasWanted ?? this.defaults.gasWanted;
     const doc: SignDoc = {
       chainId: this.chainId, accountNumber: st.accountNumber, sequence: st.sequence,
-      gasWanted: o.gasWanted ?? this.defaults.gasWanted, gasFee: o.gasFee ?? this.defaults.gasFee,
+      gasWanted, gasFee: o.gasFee ?? this.defaults.gasFee ?? feeFor(gasWanted),
       msgs, memo: o.memo ?? "",
     };
     const sig = await guardedSign(this.key, st.allowPaths, doc);

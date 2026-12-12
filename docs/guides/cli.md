@@ -5,9 +5,9 @@ scribe abi        --src DIR | --funcs FILE | --rpc URL --pkg PATH
 scribe gen        (same inputs) [--out FILE] [--package NAME]
 scribe descriptor (same inputs) [--out FILE]
 scribe decode     TX.json|- [--registry DIR] [--json]
-scribe session grant  --creator ADDR --realm PATH [--realm ...] [--limit COINS] [--period 24h] [--ttl 24h] [--bank-send] [--key-out FILE]
+scribe session grant  --creator ADDR --realm PATH [--realm ...] [--limit COINS] [--period 24h] [--ttl 24h] [--bank-send] [--key-out FILE] [FEE FLAGS]
 scribe session sign   TX.json --key FILE (--rpc URL --master ADDR | --account-number N --sequence N --allow ENTRY)
-scribe session revoke --creator ADDR --key FILE
+scribe session revoke --creator ADDR --key FILE [FEE FLAGS]
 scribe multicall      --rpc URL --pkg PATH EXPR [EXPR ...]
 ```
 
@@ -44,3 +44,13 @@ Treat the key file like a password.
 ## multicall
 
 Runs every `EXPR` against `--pkg` in one batched request; prints each value or error.
+
+## Fee flags (session grant, session revoke)
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--gas-wanted N` | 1,000,000 (grant), 500,000 (revoke) | gas limit |
+| `--gas-fee COIN` | chain minimum for `--gas-wanted`, plus 100% | fee to pay, e.g. `2000ugnot` |
+| `--rpc URL` | none | read the node's live gas price (`auth/gasprice`); without it, Onyx's 1 ugnot per 1,000 gas |
+
+The command prints how the fee was chosen on stderr, e.g. `fee: 2000ugnot for 1000000 gas (node gas price 1ugnot per 1000 gas, plus 100%)`.

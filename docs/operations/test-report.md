@@ -27,7 +27,8 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | Clear signing (`lib/clearsign`) | decode tests (transfer, unlimited approve, `MsgRun`, unknown realm, scoped and wildcard session), `ExampleDecode` | Pass |
 | Session kit, Go (`lib/session`) | session tests, `ExampleBuildGrant`, `ExampleKey_GuardedSign` | Pass |
 | Session vector is current | `go run ./scripts/sessionvector`, `git diff test/fixtures/session_vector.json` | No change |
-| Session kit, TS (`ts/session-kit`) | 10 tests: same address, public key, grant, sign bytes and signature as Go; guard refuses what the chain refuses; `SessionClient` vs a fake node (tx decodes with tm2-js-client, out-of-scope and expired calls never sent, refused broadcast re-reads the session) | 10/10 pass |
+| Session kit, TS (`ts/session-kit`) | 10 tests: same address, public key, grant, sign bytes and signature as Go; guard refuses what the chain refuses; `SessionClient` vs a fake node (tx decodes with tm2-js-client, out-of-scope and expired calls never sent, refused broadcast re-reads the session) | 13/13 pass (adds fee tests) |
+| Session fees (`lib/session/fee.go`, `ts/session-kit/src/fee.ts`) | `TestFee`, `TestParseGasPrice`; TS `same fees as Go`, `refuses bad input`, `explicit fee and gas override the default` | Pass ([B4](bugs.md#b4-session-commands-overpay-fees-about-1000x) fix) |
 | Multicall (`lib/rpc`) | `TestQEvalMany` (fake batch node), `ExampleClient_QEvalMany` | Pass |
 | gnoclient adapter | `go build ./... && go vet ./...` against gno v1.8.1 | Compiles; no tests of its own |
 | CI on GitHub | run [48981275499](https://github.com/0xGp/scribe/actions/runs/48981275499): jobs `test`, `adapter`, `pages` | All pass (warnings: [B7](bugs.md#b7-ci-warnings-node-20-actions-no-go-cache)) |
@@ -40,6 +41,7 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 | `scribe abi --rpc`, missing realm | `r/demo/defi/foo20`, `r/demo/foo20`, `r/demo/boards`, `r/demo/wugnot` | Correctly reports `package not found` (output too long: [B5](bugs.md#b5-node-errors-print-a-full-stack-trace)) |
 | `scribe gen --rpc` | wugnot | **Failed first:** 5 write functions skipped ([B1](bugs.md#b1-gen---rpc-skipped-every-write-function-on-live-realms)). After the fix: 9 functions, 0 skipped, compiles; `Transfer` builds a valid `vm.m_call` |
 | `scribe multicall` | wugnot `TotalSupply()`, `BalanceOf(<addr>)`, `Render("")` in one batch | Pass: 3 answers in 0.93 s |
+| Gas price | `auth/gasprice` query; `scribe session grant --rpc` | Node answers `{"gas":"1000","price":"1ugnot"}`; grant fee 2000 ugnot for 1M gas |
 | Batch support | raw JSON-RPC batch of 2 `vm/qeval` queries | Node accepts batches |
 | Node speed | repeated queries | Sometimes over 15 s ([B2](bugs.md#b2-rpc-requests-timed-out-on-onyx)); timeout raised to 30 s |
 | Deploy demo realm | `gnokey maketx addpkg` tavernbank | On chain, `success:true` ([transactions.md](transactions.md)) |
@@ -51,7 +53,7 @@ go run ./app/scribe multicall --rpc $R --pkg gno.land/r/gnoland/wugnot 'TotalSup
 |---|---|---|
 | Read and call the deployed tavernbank | Onyx package checker has not passed it | gpas status "Passed" |
 | One real transaction through `adapters/gnoclient` | not run | a live realm (tavernbank) |
-| Session sign bytes vs gnokey; one live session-signed tx | not run | tavernbank live; fix [B4](bugs.md#b4-session-commands-overpay-fees-about-1000x) fees first |
+| Session sign bytes vs gnokey; one live session-signed tx | not run | tavernbank live |
 | Web demo live broadcast (Adena) | not built yet | tavernbank live, Adena on Onyx |
 | Web demo clicked through | only checked that the page loads (HTTP 200) | a browser run |
 | `gno test` on tavernbank | gno toolchain not installed | `gno` binary |

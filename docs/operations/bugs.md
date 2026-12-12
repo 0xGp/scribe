@@ -8,7 +8,7 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 | [B1](#b1-gen---rpc-skipped-every-write-function-on-live-realms) | `gen --rpc` skipped every write function on live realms | `lib/abi` | High | Fixed (`acb595a`) |
 | [B2](#b2-rpc-requests-timed-out-on-onyx) | RPC requests timed out on Onyx | `lib/rpc` | Medium | Mitigated (`acb595a`), follow-up open |
 | [B3](#b3---rpc-examples-used-a-realm-that-is-not-on-onyx) | `--rpc` examples used a realm that is not on Onyx | docs | Medium | Fixed (`acb595a`) |
-| [B4](#b4-session-commands-overpay-fees-about-1000x) | Session commands overpay fees about 1000x | `app/scribe` | Medium | Open |
+| [B4](#b4-session-commands-overpay-fees-about-1000x) | Session commands overpay fees about 1000x | `app/scribe`, TS kit, web demo | Medium | Fixed (`fix/session-fees`) |
 | [B5](#b5-node-errors-print-a-full-stack-trace) | Node errors print a full stack trace | `lib/rpc` | Low | Open |
 | [B6](#b6-getting-started-guide-misses-the-go-path-step) | Getting-started guide misses the Go PATH step | docs | Low | Open |
 | [B7](#b7-ci-warnings-node-20-actions-no-go-cache) | CI warnings: Node 20 actions, no Go cache | CI | Low | Open |
@@ -42,8 +42,15 @@ Evidence lives in [live-output.md](live-output.md), [test-report.md](test-report
 
 - **Symptom:** `scribe session grant`, `session sign` and `session revoke` build transactions with `gas_fee: 1000000ugnot` (1 GNOT) for 0.5 to 1 M gas (`app/scribe/session.go:75`, `:181`). The session-keys guide uses the same numbers.
 - **Why it matters:** Onyx's minimum is 1 ugnot per 1,000 gas, so 1 M gas needs only 1,000 ugnot. Network fees count against a session's spend limit, so with the example limit of 5 GNOT a day the session runs dry after about 5 actions.
-- **Proposed fix:** default `gas_fee` to `gas_wanted / 1000` plus a margin (or read the node's gas price), add `--gas-fee` and `--gas-wanted` flags, and update the guide.
-- **State:** open. Not changed yet because it touches money rules (AGENTS.md rule 2: ask the owner first).
+- **Also affected:** the TS `SessionClient` default (`1000000ugnot` for 2M gas) and the web demo (grant JSON, Adena `DoContract`, session orders).
+- **Fix (owner approved, 2026-12-12):** the fee is now the chain's minimum plus 100%, rounded up.
+  - Go: `session.Fee`, `session.ParseGasPrice`, `session.DefaultGasPrice` (1 ugnot per 1,000 gas, Onyx), `DefaultFeeMargin` = 100 (`lib/session/fee.go`); `rpc.Client.QueryGasPrice` reads the node's `auth/gasprice`.
+  - CLI: `session grant` and `session revoke` take `--gas-wanted`, `--gas-fee` and `--rpc` (live price), and print how the fee was chosen. Grant default: 1M gas, 2000 ugnot (was 1 GNOT). Revoke: 500k gas, 1000 ugnot.
+  - TS: `feeFor`, `DEFAULT_GAS_PRICE`, `DEFAULT_FEE_MARGIN` (`ts/session-kit/src/fee.ts`); `SessionClient` defaults to `feeFor(gasWanted)`: 4000 ugnot for 2M gas.
+  - Web demo uses `feeFor` everywhere.
+- **Effect:** a 5 GNOT/day session now covers about 1,250 actions at 2M gas instead of 5.
+- **Tests:** `TestFee`, `TestParseGasPrice` (Go); `test/fee.test.mjs` with the same cases (TS); `SessionClient` sends the new default and honours explicit `gasWanted`/`gasFee` (`test/chain.test.mjs`). Live: `scribe session grant --rpc` read Onyx's price (`{"gas":"1000","price":"1ugnot"}`) and chose 2000 ugnot.
+- **Not verified:** a session-signed transaction on chain with the new fee (needs tavernbank live).
 
 ## B5. Node errors print a full stack trace
 

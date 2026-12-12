@@ -46,5 +46,5 @@ Fee rule on Onyx: `gas-fee ≥ gas-wanted / 1000` ugnot.
 | What | Needs |
 |---|---|
 | Call `Order` on tavernbank with the generated client and `adapters/gnoclient` (first real adapter tx) | tavernbank Passed on gpas |
-| `scribe session grant`, then a session-signed `Order`, then `scribe session revoke` | tavernbank Passed; fix [B4](bugs.md#b4-session-commands-overpay-fees-about-1000x) fees first |
+| `scribe session grant`, then a session-signed `Order`, then `scribe session revoke` (fees now 2000 / 4000 / 1000 ugnot) | tavernbank Passed |
 | Grant and popup-free orders from the web demo with Adena | tavernbank Passed; live broadcast built |

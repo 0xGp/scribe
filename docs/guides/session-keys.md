@@ -41,6 +41,8 @@ const grant = buildGrant(userAddress, key, {
 const client = await SessionClient.connect({ rpcUrl: RPC_URL, master: userAddress, key });
 const { hash } = await client.call(REALM, "Order", ["ale", "450"]);
 await client.call(REALM, "Order", ["stout", "500"]);       // sequence tracked for you
+// fee: feeFor(gasWanted) by default = chain minimum + 100% (4000ugnot for 2M gas);
+// pass { gasWanted, gasFee } to choose your own
 
 await client.call("gno.land/r/demo/defi/foo20", "Transfer", [to, "1"]);
 // → throws "outside this session's permissions" before anything is sent
@@ -66,23 +68,26 @@ grant, err := session.BuildGrant(user, key, session.Policy{
 st, _ := session.ParseAccount(mustQuery(rpc.New(url).QuerySessionAccount(user, key.Address())))
 sig, err := key.GuardedSign(st.AllowPaths, session.SignDoc{
     ChainID: "onyx-1", AccountNumber: st.AccountNumber, Sequence: st.Sequence,
-    GasWanted: 2_000_000, GasFee: "1000000ugnot", Msgs: msgs,
+    GasWanted: 2_000_000, GasFee: fee, Msgs: msgs,
 })
+// fee: session.Fee(2_000_000, price, session.DefaultFeeMargin) = "4000ugnot",
+// price from session.ParseGasPrice(rpc.New(url).QueryGasPrice()) or session.DefaultGasPrice
 // broadcast: adapters/gnoclient.SessionTx(...) + EncodeTx (compiles; live tx NOT VERIFIED)
 ```
 
 And from the shell:
 
 ```bash
-scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --period 24h --ttl 12h --key-out session.key
-# sign the printed grant with gnokey, broadcast it
+scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --period 24h --ttl 12h --key-out session.key --rpc $SCRIBE_RPC_URL
+# prints "fee: 2000ugnot for 1000000 gas (node gas price ...)"; sign the printed grant with gnokey, broadcast it
 scribe session sign order.json --key session.key --rpc $SCRIBE_RPC_URL --master g1…
 scribe session revoke --creator g1… --key session.key
 ```
 
 ## Rules worth knowing
 
-- **Fees count against the spend limit.** With a 1 GNOT fee and a 5 GNOT/day cap, the session gets 5 actions a day. With no limit it can't pay fees, so it can't send anything.
+- **Fees count against the spend limit.** The kit pays the chain's minimum fee plus 100%: on Onyx (1 ugnot per 1,000 gas) a 2M-gas action costs 0.004 GNOT, so a 5 GNOT/day cap covers about 1,250 actions. With no limit the session can't pay fees, so it can't send anything.
+- **Fees must meet the chain's gas price.** Below `gas_wanted × price / gas` the node refuses the transaction with `insufficient fees`. The CLI reads the live price with `--rpc` (`auth/gasprice`); without it, it uses Onyx's 1 ugnot per 1,000 gas.
 - Grants name realms. A grant for `gno.land/r/x` also covers realms under it (`gno.land/r/x/sub`), never look-alikes (`gno.land/r/xevil`).
 - Sessions can never sign `auth` messages (create or revoke sessions) or deploy packages.
 - At most 8 permissions per session and 16 sessions per account; expiry up to about 4 years.

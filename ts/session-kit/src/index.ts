@@ -17,3 +17,4 @@ export {
   type Policy, type Msg, type SignDoc, type SessionSignature,
 } from "./session.js";
 export { saveKey, loadKey, deleteKey } from "./storage.js";
+export { feeFor, DEFAULT_GAS_PRICE, DEFAULT_FEE_MARGIN, type GasPrice } from "./fee.js";

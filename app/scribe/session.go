@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -52,7 +53,12 @@ func sessionGrant(args []string) error {
 	ttl := fs.Duration("ttl", session.DefaultTTL, "how long the session lives")
 	bank := fs.Bool("bank-send", false, "also allow plain coin transfers")
 	keyOut := fs.String("key-out", "session.key", "file to write the session key seed (hex, mode 0600)")
+	fee := addFeeFlags(fs, 1_000_000)
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	feeObj, err := fee.resolve()
+	if err != nil {
 		return err
 	}
 	if *limit == "" {
@@ -72,7 +78,7 @@ func sessionGrant(args []string) error {
 	if err := os.WriteFile(*keyOut, []byte(hex.EncodeToString(key.Seed())+"\n"), 0o600); err != nil {
 		return err
 	}
-	tx := map[string]any{"msg": []any{msg}, "fee": map[string]any{"gas_wanted": "1000000", "gas_fee": "1000000ugnot"}, "signatures": nil, "memo": ""}
+	tx := map[string]any{"msg": []any{msg}, "fee": feeObj, "signatures": nil, "memo": ""}
 	b, _ := json.MarshalIndent(tx, "", "  ")
 	fmt.Println(string(b))
 	p, err := clearsign.Decode(b, nil)
@@ -171,17 +177,69 @@ func sessionRevoke(args []string) error {
 	fs := flag.NewFlagSet("session revoke", flag.ContinueOnError)
 	keyFile := fs.String("key", "session.key", "session key seed file")
 	creator := fs.String("creator", "", "the address that granted the session")
+	fee := addFeeFlags(fs, 500_000)
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	feeObj, err := fee.resolve()
+	if err != nil {
 		return err
 	}
 	key, err := loadKey(*keyFile)
 	if err != nil {
 		return err
 	}
-	tx := map[string]any{"msg": []any{session.BuildRevoke(*creator, key)}, "fee": map[string]any{"gas_wanted": "500000", "gas_fee": "1000000ugnot"}, "signatures": nil, "memo": ""}
+	tx := map[string]any{"msg": []any{session.BuildRevoke(*creator, key)}, "fee": feeObj, "signatures": nil, "memo": ""}
 	b, _ := json.MarshalIndent(tx, "", "  ")
 	fmt.Println(string(b))
 	return nil
+}
+
+// feeFlags are --gas-wanted, --gas-fee and --rpc for commands that print an
+// unsigned transaction. With no --gas-fee, the fee is the chain's minimum
+// for --gas-wanted plus session.DefaultFeeMargin, at the node's live gas
+// price when --rpc is given, else at session.DefaultGasPrice (Onyx).
+type feeFlags struct {
+	gasWanted *int64
+	gasFee    *string
+	rpcURL    *string
+}
+
+func addFeeFlags(fs *flag.FlagSet, defaultGas int64) feeFlags {
+	return feeFlags{
+		gasWanted: fs.Int64("gas-wanted", defaultGas, "gas limit for the transaction"),
+		gasFee:    fs.String("gas-fee", "", "fee to pay, e.g. 2000ugnot (default: chain minimum for --gas-wanted, plus 100%)"),
+		rpcURL:    fs.String("rpc", "", "node RPC, to read the live gas price (optional)"),
+	}
+}
+
+// resolve returns the transaction's fee object, and says on stderr how the
+// fee was chosen, so the user sees what the transaction will cost.
+func (f feeFlags) resolve() (map[string]any, error) {
+	if *f.gasWanted <= 0 {
+		return nil, fmt.Errorf("--gas-wanted must be positive, got %d", *f.gasWanted)
+	}
+	fee, source := *f.gasFee, "--gas-fee"
+	if fee == "" {
+		price, from := session.DefaultGasPrice, "default gas price (Onyx)"
+		if *f.rpcURL != "" {
+			raw, err := rpc.New(*f.rpcURL).QueryGasPrice()
+			if err != nil {
+				return nil, fmt.Errorf("read gas price: %w", err)
+			}
+			if price, err = session.ParseGasPrice(raw); err != nil {
+				return nil, err
+			}
+			from = "node gas price"
+		}
+		var err error
+		if fee, err = session.Fee(*f.gasWanted, price, session.DefaultFeeMargin); err != nil {
+			return nil, err
+		}
+		source = fmt.Sprintf("%s %d%s per %d gas, plus %d%%", from, price.Amount, price.Denom, price.Gas, session.DefaultFeeMargin)
+	}
+	fmt.Fprintf(os.Stderr, "fee: %s for %d gas (%s)\n", fee, *f.gasWanted, source)
+	return map[string]any{"gas_wanted": strconv.FormatInt(*f.gasWanted, 10), "gas_fee": fee}, nil
 }
 
 func loadKey(path string) (*session.Key, error) {

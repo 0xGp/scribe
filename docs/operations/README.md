@@ -16,7 +16,8 @@ Evidence for VERIFIED claims: test runs, transaction hashes, links.
 | 2026-12-12 | Session kit: Go tests; TS kit reproduces the Go vector (address, grant, sign bytes, signature); CLI grant → sign → guard refusal → revoke | VERIFIED offline | `./scripts/check.sh` output |
 | 2026-12-12 | Multicall against a fake batch node | VERIFIED offline | `TestQEvalMany` |
 | 2026-12-12 | TS `SessionClient` vs a fake node: tx decodes with tm2-js-client, signature verifies over the right sequence, out-of-scope and expired calls never sent | VERIFIED offline | `ts/session-kit/test/chain.test.mjs` |
-| — | Session sign bytes vs gnokey; live session-signed tx | NOT VERIFIED | needs testnet |
+| 2026-12-12 | Session fees: chain minimum + 100% instead of 1 GNOT (bug B4); CLI reads the live gas price from `auth/gasprice` | VERIFIED offline + live price read | `TestFee`, `test/fee.test.mjs`; `scribe session grant --rpc` on Onyx chose 2000ugnot for 1M gas |
+| — | Session sign bytes vs gnokey; live session-signed tx | NOT VERIFIED | needs tavernbank live on Onyx |
 | 2026-12-12 | `scribe abi --rpc` on Onyx: `r/sys/users`, `r/gov/dao`, `r/gnoland/blog`, `r/sys/names`, `r/gnoland/wugnot` | VERIFIED live | RPC `https://rpc.latest.testnets.gno.land:443`, chain `onyx-1` |
 | 2026-12-12 | Live nodes spell the `realm` type as its sealed interface, so `scribe gen --rpc` skipped every crossing (write) function. Fixed in `abi.IsRealmType` | VERIFIED live + offline | `TestFromQFuncsLiveRealmType` (fixture `test/fixtures/qfuncs_wugnot_onyx.json`); live wugnot client: 9 functions, 0 skipped |
 | 2026-12-12 | `scribe multicall` on Onyx: 3 wugnot reads in one batch | VERIFIED live | 0.9 s; node accepts JSON-RPC batches |
