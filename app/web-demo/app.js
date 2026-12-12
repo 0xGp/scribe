@@ -1,6 +1,10 @@
 // Demo page logic. Uses the session kit compiled into ./kit/ by the
 // GitHub Pages workflow (or `scripts/build-demo.sh` locally).
-import { SessionKey, buildGrant, allowPaths, guardedSign, isAddress } from "./kit/index.js";
+import { SessionKey, buildGrant, allowPaths, guardedSign, isAddress, feeFor } from "./kit/index.js";
+
+// Network fees: the chain minimum plus 100% (see feeFor), never a flat 1 GNOT.
+const GRANT_GAS = 1_000_000;
+const ORDER_GAS = 2_000_000;
 
 const $ = (id) => document.getElementById(id);
 const CHAIN_ID = "onyx-1"; // to confirm: docs/questions/open-questions.md #2
@@ -88,7 +92,7 @@ function renderGrant(g, k) {
 
 // 3. Sign the grant
 $("copyGrant").onclick = async () => {
-  const tx = { msg: [grant], fee: { gas_wanted: "1000000", gas_fee: "1000000ugnot" }, signatures: null, memo: "" };
+  const tx = { msg: [grant], fee: { gas_wanted: String(GRANT_GAS), gas_fee: feeFor(GRANT_GAS) }, signatures: null, memo: "" };
   await navigator.clipboard.writeText(JSON.stringify(tx, null, 2));
   $("signNote").className = "note ok";
   $("signNote").textContent = "Copied. Sign and broadcast it with gnokey.";
@@ -103,7 +107,7 @@ $("signGrant").onclick = async () => {
   }
   try {
     const { "@type": type, ...value } = grant;
-    const res = await window.adena.DoContract({ messages: [{ type, value }], gasFee: 1000000, gasWanted: 1000000 });
+    const res = await window.adena.DoContract({ messages: [{ type, value }], gasFee: parseInt(feeFor(GRANT_GAS), 10), gasWanted: GRANT_GAS });
     if (res?.status !== "success") throw new Error(res?.message || "refused");
     note.className = "note ok";
     note.textContent = "Grant sent. Hash: " + (res.data?.hash || "(see Adena)");
@@ -116,7 +120,7 @@ $("signGrant").onclick = async () => {
 // 4. Session-signed actions
 async function sessionSign(pkgPath, func, args) {
   const msg = { "@type": "/vm.m_call", caller: grant.creator, send: "", max_deposit: "", pkg_path: pkgPath, func, args };
-  const doc = { chainId: CHAIN_ID, accountNumber: 0, sequence: orders, gasWanted: 2000000, gasFee: "1000000ugnot", msgs: [msg], memo: "" };
+  const doc = { chainId: CHAIN_ID, accountNumber: 0, sequence: orders, gasWanted: ORDER_GAS, gasFee: feeFor(ORDER_GAS), msgs: [msg], memo: "" };
   return guardedSign(key, allowPaths(policy), doc);
 }
 

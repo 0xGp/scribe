@@ -34,6 +34,7 @@ scribe session revoke --creator g1… --key session.key
 - A policy names realms. The kit never produces `*` or `vm/run`; a dApp that needs those should not use a session.
 - Default TTL 24h; maximum is the chain's (about 4 years). At most 8 permissions (chain limit).
 - **Network fees count against the spend limit.** A session with no limit cannot pay fees, so it cannot send transactions on a chain that charges fees. The CLI warns; the preview says so.
+- **Fees are the chain minimum plus 100%**, from the node's gas price (`auth/gasprice`) or Onyx's 1 ugnot per 1,000 gas: 2000 ugnot for a 1M-gas grant, 4000 ugnot for a 2M-gas action. Never a flat 1 GNOT, which would drain a 5 GNOT/day session after 5 actions (bug B4).
 - `guard` mirrors the chain's check (always-denied auth and add_package messages; `vm/exec:<path>` matches the path or a sub-path after `/`, never a look-alike prefix), so the dApp refuses an out-of-scope action before paying gas.
 - Sign bytes are built exactly as the chain does (amino JSON sign doc, Ledger fee form, Go's sorted and HTML-escaped JSON). Go and TS produce identical bytes and signatures (cross-language test vector).
 - Every grant goes through the clear-signing preview, which flags `*`, `vm/run`, any-realm and never-expiring grants.

@@ -72,6 +72,13 @@ func (c *Client) QEvalMany(queries []runtime.Query) ([]Result, error) {
 	return out, nil
 }
 
+// QueryGasPrice returns the node's minimum gas price as JSON, e.g.
+// {"gas":"1000","price":"1ugnot"} (auth/gasprice). session.ParseGasPrice
+// reads it.
+func (c *Client) QueryGasPrice() ([]byte, error) {
+	return c.ABCIQuery("auth/gasprice", nil)
+}
+
 // QuerySessionAccount returns the amino JSON of one session account of
 // master: /auth/accounts/{master}/session/{sessionAddr}. It holds the
 // session's account number and sequence, which session signatures use.
