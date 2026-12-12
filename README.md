@@ -2,7 +2,9 @@
 
 Typed Go clients and clear signing for Gno.land realms.
 
-- **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity. A TypeScript target (`--lang ts`) producing Adena-ready messages is in progress.
+- **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
+- **Session kit** (Go + TypeScript): the user approves one scoped grant ("only this realm, up to 5 GNOT a day, for 12 hours"), then the dApp acts without a wallet popup each time. The ERC-7715 idea, on Gno's built-in session keys.
+- **`scribe multicall`** reads many values in one request, like Ethereum's Multicall.
 - **`scribe decode`** shows a Gno transaction in plain words before you sign it, with warnings for unlimited approvals, arbitrary scripts and broad session keys. It's the Gno take on EIP-712 / ERC-7730 clear signing, and it explains Gno's built-in session keys (Gno's answer to ERC-4337 session keys).
 
 Built for the [Gnome Tavern Hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) (Tool category).
@@ -37,6 +39,14 @@ scribe descriptor --src ./blockchain/realms/tavernbank --out registry/tavernbank
 
 # Plain-language preview; exit code 3 means "danger"
 scribe decode tx.json --registry registry/
+
+# Session keys: grant once, sign without popups, revoke
+scribe session grant --creator g1… --realm gno.land/r/me/tavernbank --limit 5000000ugnot --ttl 12h
+scribe session sign order.json --key session.key --rpc $SCRIBE_RPC_URL --master g1…
+scribe session revoke --creator g1… --key session.key
+
+# Many reads, one request
+scribe multicall --rpc $SCRIBE_RPC_URL --pkg gno.land/r/me/tavernbank 'TabOf("g1…")' 'Render("")'
 ```
 
 In Go:
@@ -59,6 +69,8 @@ lib/rpc/                minimal node client (abci_query)
 lib/codegen/            typed client generator
 lib/runtime/            what generated clients depend on (Call, Query, encoders)
 lib/clearsign/          transaction → plain-language preview, descriptors
+lib/session/            dApp session keys: grant, guard, sign, revoke
+ts/session-kit/         the same session kit for browsers (TypeScript)
 adapters/gnoclient/     bridge to gno's official Go client (separate module)
 registry/               clear-signing descriptors, one per realm
 blockchain/realms/      demo realm (tavernbank)
@@ -73,7 +85,7 @@ Start with [docs/SCOPE.md](docs/SCOPE.md), [docs/architecture.md](docs/architect
 ## Test
 
 ```bash
-./scripts/check.sh      # gofmt, go vet, go test ./...
+./scripts/check.sh      # gofmt, go vet, go test ./..., session kit TS tests
 ```
 
 ## Branches

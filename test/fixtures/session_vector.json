@@ -1,0 +1,55 @@
+{
+  "address": "g1l6qjcyhn4dxwdtzak6dvx5heqm93ky002mzs3u",
+  "creator": "g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx",
+  "doc": {
+    "account_number": 12,
+    "chain_id": "onyx-1",
+    "gas_fee": "1000000ugnot",
+    "gas_wanted": 2000000,
+    "memo": "tab",
+    "msgs": [
+      {
+        "@type": "/vm.m_call",
+        "args": [
+          "ale \u0026 \u003cstout\u003e",
+          "450"
+        ],
+        "caller": "g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx",
+        "func": "Order",
+        "max_deposit": "",
+        "pkg_path": "gno.land/r/scribe/tavernbank",
+        "send": ""
+      }
+    ],
+    "sequence": 3
+  },
+  "grant": {
+    "@type": "/auth.m_create_session",
+    "allow_paths": [
+      "vm/exec:gno.land/r/scribe/tavernbank"
+    ],
+    "creator": "g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx",
+    "expires_at": "1765543200",
+    "session_key": {
+      "@type": "/tm.PubKeyEd25519",
+      "value": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+    },
+    "spend_limit": "5000000ugnot",
+    "spend_period": "86400"
+  },
+  "now_unix": 1765500000,
+  "pubkey": {
+    "@type": "/tm.PubKeyEd25519",
+    "value": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+  },
+  "seed_hex": "0707070707070707070707070707070707070707070707070707070707070707",
+  "sign_bytes": "{\"account_number\":\"12\",\"chain_id\":\"onyx-1\",\"fee\":{\"amount\":[{\"amount\":\"1000000\",\"denom\":\"ugnot\"}],\"gas\":\"2000000\"},\"memo\":\"tab\",\"msgs\":[{\"@type\":\"/vm.m_call\",\"args\":[\"ale \\u0026 \\u003cstout\\u003e\",\"450\"],\"caller\":\"g1skl80cuz8zq3lul9pgz5pc35l2pfzgxgfpsqkx\",\"func\":\"Order\",\"max_deposit\":\"\",\"pkg_path\":\"gno.land/r/scribe/tavernbank\",\"send\":\"\"}],\"sequence\":\"3\"}",
+  "signature": {
+    "pub_key": {
+      "@type": "/tm.PubKeyEd25519",
+      "value": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+    },
+    "signature": "WxWJ42+v04We7rN19IJzMTFsk5Dx6x2yQiZ144ylQZCyUZ6P/ArOIl9P0A9ARqL7/OGppjL6E91vFf9QJlUlAw==",
+    "session_addr": "g1l6qjcyhn4dxwdtzak6dvx5heqm93ky002mzs3u"
+  }
+}

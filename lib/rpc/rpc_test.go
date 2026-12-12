@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/0xGp/scribe/lib/runtime"
 )
 
 // The fake node answers in the tm2 ResultABCIQuery shape:
@@ -43,5 +45,36 @@ func TestQueryError(t *testing.T) {
 	_, err := New(srv.URL).QueryFuncs("gno.land/r/missing")
 	if err == nil || !strings.Contains(err.Error(), "package not found") {
 		t.Fatalf("want query error, got %v", err)
+	}
+}
+
+// The fake node answers a JSON-RPC batch out of order, with one failed query.
+func TestQEvalMany(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var reqs []struct {
+			ID     string
+			Params struct{ Path, Data string }
+		}
+		if err := json.NewDecoder(r.Body).Decode(&reqs); err != nil || len(reqs) != 2 {
+			http.Error(w, "want a batch of 2", 400)
+			return
+		}
+		ok := base64.StdEncoding.EncodeToString([]byte("(42 int64)"))
+		io.WriteString(w, `[{"jsonrpc":"2.0","id":"1","result":{"response":{"ResponseBase":{"Error":{"@type":"/vm.x"},"Data":null,"Log":"unknown func"}}}},`+
+			`{"jsonrpc":"2.0","id":"0","result":{"response":{"ResponseBase":{"Error":null,"Data":"`+ok+`","Log":""}}}}]`)
+	}))
+	defer srv.Close()
+	res, err := New(srv.URL).QEvalMany([]runtime.Query{
+		{PkgPath: "gno.land/r/a/b", Expr: `TabOf("g1x")`},
+		{PkgPath: "gno.land/r/a/b", Expr: "Nope()"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res[0].Value != "(42 int64)" || res[0].Err != nil {
+		t.Fatalf("first: %+v", res[0])
+	}
+	if res[1].Err == nil || !strings.Contains(res[1].Err.Error(), "unknown func") {
+		t.Fatalf("second should fail alone: %+v", res[1])
 	}
 }

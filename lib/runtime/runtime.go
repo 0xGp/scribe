@@ -42,20 +42,21 @@ func (c Call) Apply(opts ...CallOpt) Call {
 // Msg returns the call as the amino JSON message a Gno transaction carries,
 // with "@type": "/vm.m_call". Caller is the signer's address.
 // The output can be fed to clearsign.Decode for a preview before signing.
+// "args" is left out when empty, as amino does (omitempty), so the message
+// produces the same sign bytes as the chain.
 func (c Call) Msg(caller Address) map[string]any {
-	args := c.Args
-	if args == nil {
-		args = []string{}
-	}
-	return map[string]any{
+	m := map[string]any{
 		"@type":       "/vm.m_call",
 		"caller":      string(caller),
 		"send":        c.Send,
 		"max_deposit": c.MaxDep,
 		"pkg_path":    c.PkgPath,
 		"func":        c.Func,
-		"args":        args,
 	}
+	if len(c.Args) > 0 {
+		m["args"] = c.Args
+	}
+	return m
 }
 
 // Query is a read-only call answered by the vm/qeval query, e.g.

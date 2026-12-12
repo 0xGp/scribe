@@ -4,6 +4,8 @@
 //	scribe gen        (same inputs) [--out FILE] [--package NAME]
 //	scribe descriptor (same inputs) [--out FILE]
 //	scribe decode     TX.json [--registry DIR] [--json]
+//	scribe session    grant | sign | revoke   (dApp session keys)
+//	scribe multicall  --rpc URL --pkg PATH EXPR...
 //
 // abi prints a realm's interface as JSON. gen writes a typed Go client.
 // descriptor writes a starter clear-signing descriptor. decode shows a
@@ -31,6 +33,10 @@ Usage:
   scribe gen        (same inputs) [--out FILE] [--package NAME]
   scribe descriptor (same inputs) [--out FILE]
   scribe decode     TX.json|- [--registry DIR] [--json]
+  scribe session grant  --creator ADDR --realm PATH [--realm ...] [--limit COINS] [--period 24h] [--ttl 24h] [--key-out FILE]
+  scribe session sign   TX.json --key FILE (--rpc URL --master ADDR | --account-number N --sequence N --allow ENTRY)
+  scribe session revoke --creator ADDR --key FILE
+  scribe multicall      --rpc URL --pkg PATH EXPR [EXPR ...]
 `
 
 func main() {
@@ -44,6 +50,10 @@ func main() {
 		err = runRealmCmd(os.Args[1], os.Args[2:])
 	case "decode":
 		err = runDecode(os.Args[2:])
+	case "session":
+		err = runSession(os.Args[2:])
+	case "multicall":
+		err = runMulticall(os.Args[2:])
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 		return

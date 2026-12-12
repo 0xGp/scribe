@@ -58,6 +58,11 @@ func (c *Client) ABCIQuery(path string, data []byte) ([]byte, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
 		return nil, fmt.Errorf("rpc: decode answer: %w", err)
 	}
+	return r.data(path)
+}
+
+// data extracts the query answer, or the RPC or query error.
+func (r rpcResp) data(path string) ([]byte, error) {
 	if r.Error != nil {
 		return nil, fmt.Errorf("rpc: %s %s", r.Error.Message, r.Error.Data)
 	}

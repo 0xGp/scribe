@@ -1,6 +1,6 @@
 # ADR 004: TypeScript clients produce plain wallet messages
 
-**Status:** Proposed
+**Status:** Rejected (12 Dec 2026). gno-js-client 2.0.2 already generates TypeScript realm clients; a second generator would duplicate it. Replaced in the plan by the session kit (ADR 005) and multicall. The wallet-agnostic message idea may be offered to gno-js-client later.
 
 ## Context
 
