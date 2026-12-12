@@ -2,7 +2,7 @@
 
 ## End goal
 
-A Gno developer runs one command to get a typed Go client for any realm, and anyone about to sign a Gno transaction sees in plain words what it does, with warnings for risky patterns. Shown on the Gno.land testnet for the Gnome Tavern Hackathon (deadline 18 Dec 2026, 01:00 UTC).
+A Gno developer runs one command to get a typed Go or TypeScript client for any realm, and anyone about to sign a Gno transaction sees in plain words what it does, with warnings for risky patterns. Shown on the Gno.land testnet for the Gnome Tavern Hackathon (deadline 18 Dec 2026, 01:00 UTC).
 
 ## In scope
 
@@ -16,12 +16,16 @@ A Gno developer runs one command to get a typed Go client for any realm, and any
 | 6 | CLI: `abi`, `gen`, `descriptor`, `decode` | `app/scribe/` |
 | 7 | Bridge to gno's official Go client: preview, confirm, then sign | `adapters/gnoclient/` |
 | 8 | Demo realm deployed on the testnet | `blockchain/realms/tavernbank/` |
+| 9 | TypeScript client generator (`scribe gen --lang ts`) producing wallet-ready messages, plus its zero-dependency runtime | `lib/codegen/ts.go`, `ts/runtime/` |
+| 10 | One-page web demo: generated TS client → preview → Adena signs | `app/web-demo/` |
 
 ## Out of scope (for the hackathon)
 
 - A new signing format. Gno already signs a sorted JSON sign document; the gap is how it's shown, not how it's encoded.
 - A browser wallet or wallet extension UI.
-- Generators for languages other than Go.
+- Generators for languages other than Go and TypeScript.
+- The `scribe session` builder (moved to v0.2 to make room for TypeScript).
+- Browser-side clear-signing preview (`ts/clearsign`) is a stretch goal, not required.
 - Storing descriptors on-chain (roadmap).
 - Transaction simulation previews (roadmap).
 

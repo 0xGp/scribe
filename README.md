@@ -2,7 +2,7 @@
 
 Typed Go clients and clear signing for Gno.land realms.
 
-- **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity.
+- **`scribe gen`** reads a realm (source or live chain) and writes a typed Go client, like `abigen` does for Solidity. A TypeScript target (`--lang ts`) producing Adena-ready messages is in progress.
 - **`scribe decode`** shows a Gno transaction in plain words before you sign it, with warnings for unlimited approvals, arbitrary scripts and broad session keys. It's the Gno take on EIP-712 / ERC-7730 clear signing, and it explains Gno's built-in session keys (Gno's answer to ERC-4337 session keys).
 
 Built for the [Gnome Tavern Hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) (Tool category).

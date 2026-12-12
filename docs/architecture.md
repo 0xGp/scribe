@@ -2,7 +2,7 @@
 
 Scribe is one Go module with two halves that share one model of a realm's interface:
 
-- **Typed clients** (like Ethereum's `abigen`): realm interface → generated Go methods.
+- **Typed clients** (like Ethereum's `abigen`): realm interface → generated Go methods and TypeScript functions.
 - **Clear signing** (like EIP-712 + ERC-7730): transaction → plain-language preview with risk warnings.
 
 Both start from `lib/abi`, so a realm's parameter names, types and doc comments feed both the generated client and the wallet preview.
@@ -12,6 +12,9 @@ Both start from `lib/abi`, so a realm's parameter names, types and doc comments 
 | `lib/abi` | developer machine, CI | Reads a realm's exported functions from `.gno` source (Go parser) or from the `vm/qfuncs` query. Marks crossing functions (first param `cur realm`), which are the only ones a transaction can call. |
 | `lib/rpc` | developer machine | Minimal JSON-RPC client: `abci_query` for `vm/qfuncs` and `vm/qeval`. Standard library only. |
 | `lib/codegen` | developer machine, CI | Writes a gofmt-clean Go client. Crossing functions → methods returning `runtime.Call`; others → methods returning `runtime.Query`. Unsupported parameter types are listed as skipped. |
+| `lib/codegen/ts.go` (planned) | developer machine, CI | Same input as the Go generator; writes a TypeScript module whose calls return wallet-ready `/vm.m_call` messages (ADR 004). |
+| `ts/runtime` (planned) | browser / Node app | Zero-dependency npm package the TS clients import: encoders, `Call.msg()`, `Query`. |
+| `app/web-demo` (planned) | browser | Demo: generated TS client → preview → Adena `DoContract`. |
 | `lib/runtime` | inside the developer's app | What generated code depends on: `Call`, `Query`, argument encoders, `Call.Msg()` to produce the amino JSON message. No third-party dependencies. |
 | `lib/clearsign` | wallet, CLI, backend, CI | Decodes `std.Tx`, sign documents, single messages. Uses descriptors from `registry/` to render intents; warns on unknown realms, coins sent, unlimited approvals, `MsgRun`, and broad session grants. |
 | `registry/` | shipped with the tool | One JSON descriptor per realm (ERC-7730 style). `verified: true` only after a person reviews it. |
